@@ -4,9 +4,11 @@
 
 ## ✨ 特性
 
+- 📚 **多 Rollout 地址**：Explorer 以可折叠根目录管理多个 Rollout 路径，各目录独立浏览
 - 📁 **智能文件管理**：自动扫描和组织多个step文件夹
 - 🎯 **智能聚类**：根据问句自动聚类相同的rollout样本
-- 📊 **分数排序**：按reward score降序展示，快速找到最佳轨迹
+- 📊 **综合分排序**：分组 Rollout 默认按 Final reward 降序，避免高 Group、低 Single 的样本误排到首位
+- 🧮 **Reward 分解**：并列展示 Final = Single × Group，支持三种指标切换排序和瓶颈提示
 - 🎨 **优雅UI**：苹果风格设计，支持深色和浅色主题
 - 💡 **Markdown渲染**：自动识别并格式化assistant的回复内容
 - 🔍 **详细分析**：支持查看完整的对话轨迹、reward详情和元数据
@@ -15,7 +17,7 @@
 ## 📸 截图
 
 ### TreeView Explorer
-左侧显示所有step文件夹，点击即可查看
+左侧按“Rollout 根目录 → Step”两级折叠展示；可从顶栏添加多个根目录，根目录行的铅笔按钮可修改显示名称
 
 ### 三栏可视化界面
 - **左栏**：问句列表（自动聚类）
@@ -32,18 +34,20 @@
 
 ### 使用
 
-1. **设置Rollout文件夹**
-   ```
-   Ctrl+Shift+P → "Agent RL: Set Rollout Folder"
-   ```
+1. **添加 Rollout 文件夹**
+   - 点击左侧活动栏的 Agent RL 图标
+   - 点击 Rollout Explorer 顶栏的 `+`，可一次选择一个或多个目录
+   - 也可通过命令面板执行 `Agent RL: Add Rollout Folder`
 
-2. **打开Explorer**
-   - 点击左侧活动栏的Agent RL图标
-   - 查看所有step文件夹
+2. **浏览多个地址**
+   - 每个 Rollout 根目录都是一个可折叠节点
+   - 点击根目录行右侧的铅笔按钮可修改显示名称；清空名称可恢复默认文件夹名
+   - 展开根目录后查看其中的所有 step
+   - 右键根目录可打开 Viewer 或从列表移除（不会删除磁盘文件）
 
 3. **查看数据**
-   - 点击任意step文件夹
-   - 自动加载并展示该step的所有rollout数据
+   - 点击任意 step，自动加载并展示该 step 的所有 rollout 数据
+   - 顶栏预览按钮在配置多个地址时会先让你选择要打开的根目录
 
 ## 📋 系统要求
 
@@ -68,7 +72,7 @@ npm run compile
 npm run package
 
 # 安装到VSCode
-code --install-extension agent-rl-rollout-viewer-0.1.14.vsix
+code --install-extension agent-rl-rollout-viewer-0.2.7.vsix
 ```
 
 ## ⚙️ 配置
@@ -77,11 +81,14 @@ code --install-extension agent-rl-rollout-viewer-0.1.14.vsix
 
 ```json
 {
-  "agentRL.rolloutFolder": "/path/to/your/rollout"
+  "agentRL.rolloutFolders": [
+    "/path/to/rollout-a",
+    "/path/to/rollout-b"
+  ]
 }
 ```
 
-或通过命令面板：`Agent RL: Set Rollout Folder`
+推荐通过 Rollout Explorer 顶栏的 `+` 管理目录，并通过根目录行的铅笔按钮修改名称。旧配置 `agentRL.rolloutFolder` 会在首次激活时自动迁移
 
 ## 📂 数据格式
 

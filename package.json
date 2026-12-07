@@ -1,8 +1,8 @@
 {
   "name": "agent-rl-rollout-viewer",
   "displayName": "Agent RL Rollout Viewer",
-  "description": "可视化查看Agent RL训练的rollout轨迹数据，支持多step文件夹浏览和分析",
-  "version": "0.1.38",
+  "description": "可视化查看Agent RL训练的rollout轨迹数据，支持多个Rollout根目录、多step文件夹浏览和分析",
+  "version": "0.2.7",
   "publisher": "liubuhua",
   "license": "MIT",
   "engines": {
@@ -23,7 +23,8 @@
   "icon": "media/icon.png",
   "main": "./out/extension.js",
   "activationEvents": [
-    "onView:agentRLExplorer"
+    "onView:agentRLExplorer",
+    "onCommand:agentRL.addOrOpenFolder"
   ],
   "contributes": {
     "viewsContainers": {
@@ -46,7 +47,7 @@
     "commands": [
       {
         "command": "agentRL.setRolloutFolder",
-        "title": "Set Rollout Folder",
+        "title": "Set Single Rollout Folder (Replace All)",
         "category": "Agent RL"
       },
       {
@@ -65,39 +66,113 @@
         "title": "Refresh",
         "category": "Agent RL",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "agentRL.addRolloutFolder",
+        "title": "Add Rollout Folder",
+        "category": "Agent RL",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agentRL.removeRolloutFolder",
+        "title": "Remove Rollout Folder",
+        "category": "Agent RL",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "agentRL.renameRolloutFolder",
+        "title": "Rename Rollout Folder",
+        "category": "Agent RL",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "agentRL.addOrOpenFolder",
+        "title": "加入 AgentRL Viewer",
+        "category": "Agent RL"
       }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "agentRL.openViewer",
+          "command": "agentRL.addRolloutFolder",
           "when": "view == agentRLExplorer",
           "group": "navigation@1"
         },
         {
-          "command": "agentRL.refresh",
+          "command": "agentRL.openViewer",
           "when": "view == agentRLExplorer",
           "group": "navigation@2"
+        },
+        {
+          "command": "agentRL.refresh",
+          "when": "view == agentRLExplorer",
+          "group": "navigation@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "agentRL.addOrOpenFolder",
+          "when": "explorerResourceIsFolder && resourceScheme == file",
+          "group": "navigation@5"
         }
       ],
       "view/item/context": [
         {
+          "command": "agentRL.openViewer",
+          "when": "view == agentRLExplorer && viewItem == rolloutRoot",
+          "group": "inline@1"
+        },
+        {
+          "command": "agentRL.renameRolloutFolder",
+          "when": "view == agentRLExplorer && viewItem == rolloutRoot",
+          "group": "inline@2"
+        },
+        {
+          "command": "agentRL.removeRolloutFolder",
+          "when": "view == agentRLExplorer && viewItem == rolloutRoot",
+          "group": "navigation@2"
+        },
+        {
           "command": "agentRL.openStep",
           "when": "view == agentRLExplorer && viewItem == stepFolder",
-          "group": "inline"
+          "group": "inline@1"
         }
       ]
     },
     "configuration": {
       "title": "Agent RL Viewer",
       "properties": {
+        "agentRL.rolloutFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Rollout 根目录地址列表；每个地址会在 Explorer 中显示为可折叠节点"
+        },
+        "agentRL.rolloutFolderLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Rollout 根目录路径到自定义显示名称的映射；建议通过 Explorer 根节点旁的编辑按钮管理"
+        },
         "agentRL.rolloutFolder": {
           "type": "string",
           "default": "",
-          "description": "默认的rollout根目录路径"
+          "description": "旧版单 Rollout 根目录配置；未配置 rolloutFolders 时会自动迁移",
+          "deprecationMessage": "请改用 agentRL.rolloutFolders，或通过 Explorer 顶栏添加多个目录。"
         }
       }
-    }
+    },
+    "viewsWelcome": [
+      {
+        "view": "agentRLExplorer",
+        "contents": "尚未配置 Rollout 地址。\n[添加 Rollout 文件夹](command:agentRL.addRolloutFolder)",
+        "when": "!agentRL.hasRolloutFolders"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

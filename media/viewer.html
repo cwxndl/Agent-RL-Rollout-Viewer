@@ -1196,7 +1196,7 @@
         }
 
         .rollout-panel-header {
-            padding: 14px 12px;
+            padding: 10px 10px 9px;
             border-bottom: 1px solid rgba(0, 0, 0, 0.06);
             flex-shrink: 0;
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
@@ -1204,9 +1204,9 @@
 
         .rollout-panel-title {
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13px;
             color: #1d1d1f;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
             letter-spacing: -0.3px;
         }
 
@@ -1220,23 +1220,64 @@
 
         .rollout-panel-meta span {
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
-            padding: 4px 8px;
+            padding: 2px 6px;
             border-radius: 6px;
             font-weight: 600;
             color: #667eea;
         }
 
+        .rollout-sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 7px 0;
+            padding: 3px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(102, 126, 234, 0.13);
+        }
+
+        .rollout-sort-label {
+            padding: 0 4px;
+            color: #6e6e73;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .rollout-sort-button {
+            flex: 1;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 5px;
+            cursor: pointer;
+            color: #6e6e73;
+            background: transparent;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .rollout-sort-button:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.08);
+        }
+
+        .rollout-sort-button.active {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.22);
+        }
+
         .rollout-list {
             overflow-y: auto;
             flex: 1;
-            padding: 10px;
+            padding: 6px;
         }
 
         .rollout-item {
-            border: 2px solid rgba(0, 0, 0, 0.06);
-            border-radius: 10px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            padding: 5px 6px;
+            margin-bottom: 5px;
             cursor: pointer;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             background: white;
@@ -1271,7 +1312,7 @@
         .rollout-info {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 0;
             align-items: stretch;
         }
 
@@ -1279,14 +1320,42 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 4px;
+            gap: 3px;
             flex-shrink: 0;
             min-width: 0;
             width: 100%;
-            padding: 6px 8px;
+            padding: 4px 6px;
             background: rgba(255, 255, 255, 0.6);
-            border-radius: 10px;
+            border-radius: 7px;
             border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .score-primary-row,
+        .score-secondary-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .score-primary-row {
+            justify-content: space-between;
+        }
+
+        .score-secondary-row {
+            flex-wrap: wrap;
+            line-height: 1.1;
+        }
+
+        .rollout-round-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #667eea;
+            padding: 2px 5px;
+            border-radius: 999px;
+            background: rgba(102, 126, 234, 0.12);
+            white-space: nowrap;
         }
 
         .score-value {
@@ -1294,6 +1363,58 @@
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
+        }
+
+        .score-main-label {
+            margin-right: 4px;
+            color: #6e6e73;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .reward-equation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reward-component {
+            flex: 1;
+            padding: 3px 5px;
+            border-radius: 6px;
+            color: #4b5563;
+            background: rgba(102, 126, 234, 0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .reward-component strong {
+            color: #1d1d1f;
+        }
+
+        .reward-component.is-bottleneck {
+            color: #b45309;
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .reward-multiply {
+            color: #86868b;
+            font-weight: 800;
+        }
+
+        .reward-bottleneck-hint {
+            padding: 2px 5px;
+            border-radius: 999px;
+            color: #b45309;
+            background: rgba(245, 158, 11, 0.12);
+            font-size: 10px;
+            font-weight: 700;
         }
 
         .score-delta {
@@ -1310,11 +1431,11 @@
 
         .score-bar-track {
             width: 100%;
-            height: 6px;
+            height: 4px;
             border-radius: 6px;
             background: rgba(0, 0, 0, 0.08);
             overflow: hidden;
-            margin-top: 6px;
+            margin-top: 1px;
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
         }
 
@@ -1422,6 +1543,20 @@
             gap: 10px;
             flex: 1;
             min-width: 0;
+        }
+
+        .selected-rollout-round-badge {
+            display: none;
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 850;
+            color: #fff;
+            background: linear-gradient(135deg, #ff7a18 0%, #af002d 100%);
+            box-shadow: 0 4px 14px rgba(175, 0, 45, 0.28);
+            letter-spacing: 0.2px;
+            white-space: nowrap;
         }
 
         .detail-json-toolbar-inline {
@@ -1551,6 +1686,29 @@
             white-space: nowrap;
         }
 
+        .tool-result-count-badge {
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 0.2px;
+            text-transform: none;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .tool-result-count-badge.success {
+            color: #065f46;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.34), rgba(16, 185, 129, 0.24));
+            border: 1px solid rgba(5, 150, 105, 0.32);
+        }
+
+        .tool-result-count-badge.failure {
+            color: #991b1b;
+            background: linear-gradient(135deg, rgba(254, 202, 202, 0.72), rgba(252, 165, 165, 0.5));
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
         .message-assistant {
             background: linear-gradient(135deg, rgba(243, 229, 245, 0.8) 0%, rgba(233, 209, 245, 0.8) 100%);
             border-left: 4px solid #9c27b0;
@@ -1592,6 +1750,9 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            row-gap: 6px;
+            flex-wrap: wrap;
+            min-width: 0;
         }
 
         .message-index {
@@ -2162,9 +2323,35 @@
             border-collapse: collapse;
             width: 100%;
             margin: 20px 0;
-            border-radius: 12px;
+            border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .markdown-table-scroll {
+            width: 100%;
+            max-width: 100%;
+            margin: 20px 0;
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            overscroll-behavior-x: contain;
+        }
+
+        .markdown-content .markdown-table-scroll table {
+            width: max-content;
+            min-width: 100%;
+            margin: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .markdown-content .markdown-table-scroll th,
+        .markdown-content .markdown-table-scroll td {
+            min-width: 7em;
+            max-width: 28em;
+            word-break: normal;
+            overflow-wrap: anywhere;
         }
 
         .markdown-content th, .markdown-content td {
@@ -2299,6 +2486,93 @@
         .reward-detail strong {
             font-weight: 700;
             color: #1d1d1f;
+        }
+
+        .reward-detail-section {
+            margin-top: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.56);
+            overflow: hidden;
+        }
+
+        .reward-detail-section[open] {
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .reward-detail-section--single {
+            border-left: 3px solid rgba(52, 152, 219, 0.72);
+        }
+
+        .reward-detail-section--group {
+            border-left: 3px solid rgba(118, 75, 226, 0.72);
+        }
+
+        .reward-detail-section > summary {
+            cursor: pointer;
+            padding: 10px 11px;
+            user-select: none;
+        }
+
+        .reward-detail-section-summary {
+            display: inline-flex;
+            width: calc(100% - 18px);
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            vertical-align: middle;
+        }
+
+        .reward-detail-section-title {
+            min-width: 0;
+        }
+
+        .reward-detail-section-title strong {
+            display: block;
+            color: #1d1d1f;
+            font-size: 13px;
+        }
+
+        .reward-detail-section-title small {
+            display: block;
+            margin-top: 2px;
+            color: #86868b;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .reward-detail-section-value {
+            flex: 0 0 auto;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: rgba(102, 126, 234, 0.11);
+            color: #414b96;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .reward-detail-section-body {
+            padding: 0 10px 11px;
+        }
+
+        .reward-detail-source {
+            margin: 0 0 8px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            background: rgba(0, 0, 0, 0.03);
+            color: #86868b;
+            font-size: 10px;
+            line-height: 1.45;
+            word-break: break-all;
+        }
+
+        .reward-detail-empty {
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.025);
+            color: #86868b;
+            font-size: 11px;
+            line-height: 1.5;
         }
 
         .eval-card {
@@ -2580,7 +2854,7 @@
                 <button type="button" class="export-modal-close" onclick="closeExportModal()" aria-label="关闭">×</button>
             </div>
             <p class="export-modal-desc">
-                与左侧问句列表一致：先按<strong>问句</strong>聚类，用每条问句的<strong>平均分</strong>与阈值比较；每个问句只取<strong>一条</strong>代表轨迹拉取全文，且跨 Step 对相同问句<strong>全局去重</strong>，避免重复 JSON。
+                与左侧问句列表一致：先按<strong>问句</strong>聚类，用每条问句所选指标的<strong>平均分</strong>与阈值比较；每个问句只取<strong>一条</strong>代表轨迹拉取全文，且跨 Step 对相同问句<strong>全局去重</strong>，避免重复 JSON。
             </p>
             <div class="export-field">
                 <label for="exportStepFrom">Step 起始</label>
@@ -2590,8 +2864,16 @@
                 <label for="exportStepTo">Step 结束</label>
                 <select id="exportStepTo"></select>
             </div>
+            <div class="export-field" id="exportMetricField" style="display: none">
+                <label for="exportScoreMetric">低分筛选指标</label>
+                <select id="exportScoreMetric" onchange="syncExportMetricLabel()">
+                    <option value="final">Final reward（默认）</option>
+                    <option value="single">Single reward</option>
+                    <option value="group">Group reward</option>
+                </select>
+            </div>
             <div class="export-field">
-                <label for="exportScoreThreshold">阈值（问句平均分低于该值才导出，与列表中「平均」一致）</label>
+                <label for="exportScoreThreshold">阈值（问句的 <span id="exportMetricLabel">平均分</span> 低于该值才导出）</label>
                 <input type="number" id="exportScoreThreshold" value="0.5" step="any" />
             </div>
             <div class="export-field">
@@ -2694,6 +2976,7 @@
         let allSummaryItems = [];
         let currentClusterIndex = 0;
         let currentRolloutIndex = -1;
+        let rolloutSortMetric = 'final';
 
         const DATA_SOURCE_FILTER_ALL = '__ALL__';
         let currentDataSourceFilter = DATA_SOURCE_FILTER_ALL;
@@ -3755,7 +4038,81 @@
             if (typeof r.group_reward === 'number') return r.group_reward;
             const info = getRewardInfoFromRollout(r);
             if (info && typeof info.group_reward === 'number') return info.group_reward;
+            const rolloutInfo = getCurrentRolloutInfo(r);
+            if (rolloutInfo && typeof rolloutInfo.group_reward === 'number') return rolloutInfo.group_reward;
             return null;
+        }
+
+        function rolloutSingleReward(r) {
+            if (!r || typeof r !== 'object') return null;
+            if (typeof r.single_reward === 'number') return r.single_reward;
+            const info = getRewardInfoFromRollout(r);
+            if (info && typeof info.single_reward === 'number') return info.single_reward;
+            const rolloutInfo = getCurrentRolloutInfo(r);
+            if (rolloutInfo && typeof rolloutInfo.single_reward === 'number') return rolloutInfo.single_reward;
+            return null;
+        }
+
+        function rolloutHasCompositeRewards(r) {
+            return rolloutSingleReward(r) != null && rolloutGroupReward(r) != null;
+        }
+
+        function rolloutPrimaryScore(r) {
+            if (rolloutHasCompositeRewards(r)) {
+                const finalReward = rolloutFinalReward(r);
+                if (finalReward != null) return finalReward;
+                return Number(r.schema_version) >= 2
+                    ? rolloutSingleReward(r)
+                    : rolloutSingleReward(r) * rolloutGroupReward(r);
+            }
+            return rolloutScore(r);
+        }
+
+        function rolloutMetricValue(r, metric) {
+            let value = null;
+            if (metric === 'single') value = rolloutSingleReward(r);
+            else if (metric === 'group') value = rolloutGroupReward(r);
+            else if (metric === 'final') value = rolloutFinalReward(r);
+            return value != null ? value : rolloutPrimaryScore(r);
+        }
+
+        function rolloutMetricLabel(metric) {
+            if (metric === 'single') return 'Single';
+            if (metric === 'group') return 'Group';
+            return 'Final';
+        }
+
+        function sortRolloutsByMetric(rollouts, metric) {
+            return (rollouts || []).slice().sort(function (a, b) {
+                const metricDelta = rolloutMetricValue(b, metric) - rolloutMetricValue(a, metric);
+                if (Math.abs(metricDelta) > 1e-12) return metricDelta;
+                const finalDelta = rolloutPrimaryScore(b) - rolloutPrimaryScore(a);
+                if (Math.abs(finalDelta) > 1e-12) return finalDelta;
+                const ai = Number.isInteger(a.sample_index) ? a.sample_index : Number.MAX_SAFE_INTEGER;
+                const bi = Number.isInteger(b.sample_index) ? b.sample_index : Number.MAX_SAFE_INTEGER;
+                return ai - bi;
+            });
+        }
+
+        function rolloutRewardBottleneck(singleReward, groupReward) {
+            if (singleReward == null || groupReward == null) return null;
+            if (singleReward <= 1e-9 && groupReward <= 1e-9) {
+                return { key: 'both', label: 'Single / Group 均为 0' };
+            }
+            if (singleReward <= 1e-9) return { key: 'single', label: 'Single=0 · Final 归零' };
+            if (groupReward <= 1e-9) return { key: 'group', label: 'Group=0 · Final 归零' };
+            if (Math.abs(singleReward - groupReward) < 0.025) {
+                return { key: 'balanced', label: '两项较均衡' };
+            }
+            return singleReward < groupReward
+                ? { key: 'single', label: 'Single 瓶颈' }
+                : { key: 'group', label: 'Group 瓶颈' };
+        }
+
+        function datasetUsesCompositeRewards() {
+            return (allSummaryItems || []).some(function (item) {
+                return rolloutHasCompositeRewards(item);
+            });
         }
 
         function formatRewardValue(v) {
@@ -4019,7 +4376,7 @@
         }
 
         function setExportFormDisabled(disabled) {
-            ['exportStepFrom', 'exportStepTo', 'exportScoreThreshold', 'exportFilename'].forEach(function (id) {
+            ['exportStepFrom', 'exportStepTo', 'exportScoreMetric', 'exportScoreThreshold', 'exportFilename'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) el.disabled = !!disabled;
             });
@@ -4048,6 +4405,16 @@
                 sel.appendChild(o);
             });
         }
+        function syncExportMetricLabel() {
+            const label = document.getElementById('exportMetricLabel');
+            if (!label) return;
+            const select = document.getElementById('exportScoreMetric');
+            label.textContent =
+                datasetUsesCompositeRewards() && select
+                    ? '平均 ' + rolloutMetricLabel(select.value) + ' reward'
+                    : '平均分';
+        }
+
 
         function openExportModal() {
             exportCancelled = false;
@@ -4060,6 +4427,12 @@
             fillExportStepSelect(document.getElementById('exportStepTo'), sorted);
             document.getElementById('exportStepFrom').value = sorted[0].name;
             document.getElementById('exportStepTo').value = sorted[sorted.length - 1].name;
+            const useCompositeRewards = datasetUsesCompositeRewards();
+            const metricField = document.getElementById('exportMetricField');
+            const metricSelect = document.getElementById('exportScoreMetric');
+            if (metricField) metricField.style.display = useCompositeRewards ? 'block' : 'none';
+            if (metricSelect) metricSelect.value = 'final';
+            syncExportMetricLabel();
             document.getElementById('exportError').style.display = 'none';
             document.getElementById('exportError').textContent = '';
             document.getElementById('exportProgressWrap').style.display = 'none';
@@ -4131,6 +4504,13 @@
             const toSel = document.getElementById('exportStepTo');
             const thresholdInp = document.getElementById('exportScoreThreshold');
             const filenameInp = document.getElementById('exportFilename');
+            const metricSel = document.getElementById('exportScoreMetric');
+            const exportMetric = datasetUsesCompositeRewards() && metricSel
+                ? metricSel.value
+                : 'primary';
+            const exportMetricLabel = exportMetric === 'primary'
+                ? 'Score'
+                : rolloutMetricLabel(exportMetric);
             const nFrom = parseStepNum(fromSel.value);
             const nTo = parseStepNum(toSel.value);
             if (Number.isNaN(nFrom) || Number.isNaN(nTo)) {
@@ -4145,7 +4525,7 @@
             }
             const threshold = parseFloat(String(thresholdInp.value).trim());
             if (Number.isNaN(threshold)) {
-                errEl.textContent = '请输入有效的 score 阈值。';
+                errEl.textContent = '请输入有效的 reward 阈值。';
                 errEl.style.display = 'block';
                 return;
             }
@@ -4179,7 +4559,9 @@
                     : '正在扫描摘要（完成后将下载到浏览器默认目录）…'
             );
             setExportLivePhase(
-                '<strong>阶段 1/2</strong> · 按问句聚类，筛「平均分 &lt; ' +
+                '<strong>阶段 1/2</strong> · 按问句聚类，筛「平均 ' +
+                    exportMetricLabel +
+                    ' &lt; ' +
                     threshold +
                     '」的问句，并全局去重（与左侧列表「平均」一致）'
             );
@@ -4221,7 +4603,7 @@
                     if (!res.ok) throw new Error('摘要请求失败: ' + step.name + '（HTTP ' + res.status + '）');
                     const data = await res.json();
                     const summaries = data.summaries || [];
-                    const aggregates = await aggregateSummariesForExportAsync(summaries);
+                    const aggregates = await aggregateSummariesForExportAsync(summaries, exportMetric);
                     let questionsPassingThisStep = 0;
                     for (let ci = 0; ci < aggregates.length; ci++) {
                         if (exportCancelled) throw new Error('已取消');
@@ -4273,7 +4655,12 @@
                     return { step: e.step, file: e.file, sample_index: e.sample_index };
                 });
                 if (jobs.length === 0) {
-                    errEl.textContent = '没有平均分低于 ' + threshold + ' 的问句（请先确认左侧问句列表的「平均」与阈值）。';
+                    errEl.textContent =
+                        '没有平均 ' +
+                        exportMetricLabel +
+                        ' 低于 ' +
+                        threshold +
+                        ' 的问句。';
                     errEl.style.display = 'block';
                     return;
                 }
@@ -4363,9 +4750,10 @@
         });
 
         /**
-         * 导出专用：单次遍历聚合问句（平均分 + 组内最高分对应 file），避免排序/方差；大数据量时分片让出主线程。
+         * 导出专用：单次遍历聚合问句（所选指标平均分 + 组内最高分对应 file），
+         * 避免排序/方差；大数据量时分片让出主线程。
          */
-        async function aggregateSummariesForExportAsync(items) {
+        async function aggregateSummariesForExportAsync(items, metric) {
             const groups = new Map();
             const n = items.length;
             const YIELD_EVERY = 3500;
@@ -4373,7 +4761,7 @@
                 const item = items[i];
                 const q = item.question || '未找到user内容';
                 const key = conversationGroupingKey(item);
-                const sc = rolloutScore(item);
+                const sc = rolloutMetricValue(item, metric);
                 const f = item.file;
                 const g = groups.get(key);
                 if (!g) {
@@ -4429,6 +4817,7 @@
 
         function setSummaryItemsForCurrentDataset(items) {
             allSummaryItems = Array.isArray(items) ? items.slice() : [];
+            rolloutSortMetric = 'final';
         }
 
         function filterSummaryItemsByCurrentDataSource(items) {
@@ -4610,15 +4999,27 @@
             return Array.from(groups.values()).map(function (entry) {
                 const content = entry.content;
                 const rollouts = entry.rollouts;
-                const sortedRollouts = rollouts.slice().sort(function (a, b) {
-                    return rolloutScore(b) - rolloutScore(a);
-                });
+                const sortedRollouts = sortRolloutsByMetric(rollouts, rolloutSortMetric);
                 const scores = sortedRollouts.map(function (r) {
-                    return rolloutScore(r);
+                    return rolloutPrimaryScore(r);
                 });
+                const singleScores = sortedRollouts
+                    .map(rolloutSingleReward)
+                    .filter(function (value) { return value != null; });
+                const groupScores = sortedRollouts
+                    .map(rolloutGroupReward)
+                    .filter(function (value) { return value != null; });
+                const finalScores = sortedRollouts
+                    .map(rolloutFinalReward)
+                    .filter(function (value) { return value != null; });
                 const avgScore = scores.length ? scores.reduce(function (sum, s) {
                     return sum + s;
                 }, 0) / scores.length : 0;
+                const average = function (values) {
+                    return values.length
+                        ? values.reduce(function (sum, value) { return sum + value; }, 0) / values.length
+                        : null;
+                };
                 const firstS = scores.length ? scores[0] : 0;
                 const allEqual =
                     scores.length <= 1 ||
@@ -4642,8 +5043,12 @@
                     rollouts: sortedRollouts,
                     count: sortedRollouts.length,
                     avgScore: parseFloat(avgScore.toFixed(4)),
+                    avgFinal: average(finalScores),
+                    avgSingle: average(singleScores),
+                    avgGroup: average(groupScores),
                     variance: parseFloat(variance.toFixed(6)),
                     isConstant: allEqual,
+                    hasCompositeRewards: sortedRollouts.some(rolloutHasCompositeRewards),
                     hasImage: hasImage,
                     hasGroundTruth: hasGroundTruth,
                     isClientAction: isClientAction
@@ -4703,7 +5108,7 @@
                 const conversationHash = conversationHistoryHashFromMessages(messages);
                 return {
                     file: 'local_' + (i++),
-                    score: rolloutScore(rollout),
+                    score: rolloutPrimaryScore(rollout),
                     question: extractedQuestion,
                     conversation_hash: conversationHash,
                     conversation_key: String(conversationHash || 'no_history') + '::' + extractedQuestion,
@@ -4848,6 +5253,7 @@
             }
             let prevCat = null;
             const blocks = [];
+            const primaryScoreLabel = datasetUsesCompositeRewards() ? 'Final' : '分数';
             for (const idx of indices) {
                 const c = clusteredData[idx];
                 const cat = c.isConstant ? 'const' : 'var';
@@ -4855,14 +5261,14 @@
                     if (cat === 'var') {
                         blocks.push(`
                             <div class="question-section-header">
-                                方差 ≠ 0（分数有变化）
-                                <span class="section-hint">同问句下多条 Rollout 的 score 不完全相同</span>
+                                方差 ≠ 0（${primaryScoreLabel} 有变化）
+                                <span class="section-hint">同问句下多条 Rollout 的 ${primaryScoreLabel} 不完全相同</span>
                             </div>`);
                     } else {
                         blocks.push(`
                             <div class="question-section-header const-header">
-                                方差 = 0（分数恒定）
-                                <span class="section-hint">同问句下 score 完全相同（如全 1、全 0）</span>
+                                方差 = 0（${primaryScoreLabel} 恒定）
+                                <span class="section-hint">同问句下 ${primaryScoreLabel} 完全相同（如全 1、全 0）</span>
                             </div>`);
                     }
                     prevCat = cat;
@@ -4880,8 +5286,8 @@
                     ${trHtml}
                     <div class="question-meta">
                         <span class="question-badge">样本: ${c.count}</span>
-                        <span class="question-badge">平均: ${c.avgScore.toFixed(3)}</span>
-                        <span class="question-badge">方差: ${c.variance.toFixed(6)}</span>
+                        <span class="question-badge">${c.hasCompositeRewards ? 'Final 平均' : '平均'}: ${c.avgScore.toFixed(3)}</span>
+                        <span class="question-badge">${c.hasCompositeRewards ? 'Final 方差' : '方差'}: ${c.variance.toFixed(6)}</span>
                         ${c.isConstant
                             ? '<span class="question-badge" style="background:#10b981;color:white;">恒定</span>'
                             : '<span class="question-badge" style="background:#f59e0b;color:white;">变化</span>'}
@@ -4920,6 +5326,7 @@
             if (!indices.length) {
                 currentClusterIndex = -1;
                 currentRolloutIndex = -1;
+                hideSelectedRolloutRoundBadge();
                 setDetailJsonToolbarVisible(false);
                 const rolloutPanel = document.getElementById('rolloutPanel');
                 if (rolloutPanel) {
@@ -4969,6 +5376,28 @@
             const totalClusters = clusteredData.length;
             const avgScore = totalRollouts > 0 ?
                 (clusteredData.reduce((sum, c) => sum + c.avgScore * c.count, 0) / totalRollouts).toFixed(3) : '0';
+            const useCompositeRewards = datasetUsesCompositeRewards();
+            const primaryMetricText = useCompositeRewards ? 'Final' : '分数';
+            const weightedClusterAverage = function (field) {
+                let sum = 0;
+                let count = 0;
+                clusteredData.forEach(function (cluster) {
+                    if (cluster[field] != null) {
+                        sum += cluster[field] * cluster.count;
+                        count += cluster.count;
+                    }
+                });
+                return count ? (sum / count).toFixed(3) : 'N/A';
+            };
+            const rewardStatsHtml = useCompositeRewards
+                ? '<div class="stat-item"><strong>平均 Final:</strong> ' +
+                    avgScore +
+                    '</div><div class="stat-item"><strong>平均 Single:</strong> ' +
+                    weightedClusterAverage('avgSingle') +
+                    '</div><div class="stat-item"><strong>平均 Group:</strong> ' +
+                    weightedClusterAverage('avgGroup') +
+                    '</div>'
+                : '<div class="stat-item"><strong>平均分数:</strong> ' + avgScore + '</div>';
 
             // 显示当前step信息 + 新增方差分类统计
             const currentStep = currentStepIndex >= 0 ? stepsData[currentStepIndex] : null;
@@ -4989,10 +5418,10 @@
                 }
                 <div class="stat-item"><strong>总样本数:</strong> ${totalRollouts}</div>
                 <div class="stat-item"><strong>聚类数:</strong> ${totalClusters}</div>
-                <div class="stat-item"><strong>恒定分数:</strong> ${constantCount} <small>(方差=0)</small></div>
-                <div class="stat-item"><strong>变化分数:</strong> ${variableCount}</div>
+                <div class="stat-item"><strong>恒定 ${primaryMetricText}:</strong> ${constantCount} <small>(方差=0)</small></div>
+                <div class="stat-item"><strong>变化 ${primaryMetricText}:</strong> ${variableCount}</div>
                 <div class="stat-item"><strong>客户端操作:</strong> ${clientActionCount}</div>
-                <div class="stat-item"><strong>平均分数:</strong> ${avgScore}</div>
+                ${rewardStatsHtml}
             `;
 
             currentClusterIndex = initialClusterIndex;
@@ -5005,8 +5434,8 @@
                         <div class="sidebar-header">
                             📋 <span id="questionListTitle">问句列表 (${totalClusters})</span>
                             <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                                <span class="variance-filter-chip var-chip" data-filter="variable" role="button" tabindex="0" title="仅显示分数有变化的问句，按方差从大到小" onclick="setQuestionCategoryFilter('variable')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setQuestionCategoryFilter('variable');}">变化 · ${variableCount} 问句</span>
-                                <span class="variance-filter-chip const-chip" data-filter="constant" role="button" tabindex="0" title="仅显示分数恒定的问句；方差相同时按平均分从高到低" onclick="setQuestionCategoryFilter('constant')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setQuestionCategoryFilter('constant');}">恒定 · ${constantCount} 问句</span>
+                                <span class="variance-filter-chip var-chip" data-filter="variable" role="button" tabindex="0" title="仅显示 ${primaryMetricText} 有变化的问句，按方差从大到小" onclick="setQuestionCategoryFilter('variable')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setQuestionCategoryFilter('variable');}">变化 · ${variableCount} 问句</span>
+                                <span class="variance-filter-chip const-chip" data-filter="constant" role="button" tabindex="0" title="仅显示 ${primaryMetricText} 恒定的问句；方差相同时按平均分从高到低" onclick="setQuestionCategoryFilter('constant')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setQuestionCategoryFilter('constant');}">恒定 · ${constantCount} 问句</span>
                                 ${groundTruthCount ? `<span class="variance-filter-chip gt-chip" role="button" tabindex="0" title="仅显示轨迹中含 ground_truth 标准答案的问句" onclick="toggleGroundTruthFilter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGroundTruthFilter();}">📌 标准答案 · ${groundTruthCount}</span>` : ''}
                                 ${clientActionCount ? `<span class="variance-filter-chip client-action-chip" role="button" tabindex="0" title="仅显示 data_source 为 client_action 的问句" onclick="toggleClientActionFilter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleClientActionFilter();}">🖱️ 客户端操作 · ${clientActionCount}</span>` : ''}
                                 ${dataSourceOptions.length ? renderDataSourceFilterControl() : ''}
@@ -5014,7 +5443,7 @@
                                 <button type="button" class="btn-translate-toggle${translateEnabled ? ' active' : ''}" id="btnTranslateToggle" title="自动将非中文问句翻译为中文" onclick="toggleTranslate()">🌐 翻译</button>
                             </div>
                             <div style="margin-top:8px;font-size:12px;color:#86868b;line-height:1.45;">
-                                下方按「方差≠0 / 方差=0」分组展示，与顶部「聚类数 / 恒定分数」统计一致。
+                                下方按「方差≠0 / 方差=0」分组展示；当前主指标为 ${primaryMetricText}。
                             </div>
                         </div>
                         <div class="question-search-wrap">
@@ -5026,7 +5455,10 @@
                     <div class="detail-panel" id="detailPanel">
                         <div class="detail-panel-header">
                             <div class="detail-panel-header-row">
-                                <div class="detail-panel-title">📝 Rollout 详细内容 &amp; Reward 详情</div>
+                                <div class="detail-panel-title">
+                                    📝 Rollout 详细内容 &amp; Reward 构成
+                                    <span id="selectedRolloutRoundBadge" class="selected-rollout-round-badge" aria-live="polite"></span>
+                                </div>
                                 <div class="detail-json-toolbar-inline" id="detailJsonToolbar" style="display: none;" aria-hidden="true">
                                     <button type="button" class="btn-json-toggle" id="btnTranslateDetail" onclick="translateDetailMessages()">🌐 翻译内容</button>
                                     <button type="button" class="btn-json-toggle" id="btnToggleRawJson" onclick="toggleDetailRawJson()">查看原始 JSON</button>
@@ -5045,10 +5477,10 @@
                             </div>
                             <div class="detail-reward-pane" id="detailRewardPane">
                                 <div class="detail-reward-pane-header">
-                                    <div class="reward-info-title">📊 Reward详情</div>
+                                    <div class="reward-info-title">📊 Reward 构成与详情</div>
                                 </div>
                                 <div class="detail-reward-pane-body" id="rewardPanelBody">
-                                    <div class="reward-panel-empty">选择 Rollout 后显示 Reward 详情</div>
+                                    <div class="reward-panel-empty">选择 Rollout 后显示 Reward 构成与详情</div>
                                 </div>
                             </div>
                         </div>
@@ -5092,6 +5524,7 @@
                 void selectRolloutAsync(index, 0);
             } else {
                 currentRolloutIndex = -1;
+                hideSelectedRolloutRoundBadge();
                 setDetailJsonToolbarVisible(false);
                 clearRewardPanel('该问句下暂无 Rollout');
                 document.querySelector('.detail-content').innerHTML = `
@@ -5122,22 +5555,89 @@
             `;
         }
 
+        function renderRolloutSortControls(hasCompositeRewards) {
+            if (!hasCompositeRewards) return '';
+            const metrics = ['final', 'single', 'group'];
+            return (
+                '<div class="rollout-sort-controls" role="group" aria-label="Rollout 排序指标">' +
+                '<span class="rollout-sort-label">排序</span>' +
+                metrics.map(function (metric) {
+                    const active = rolloutSortMetric === metric;
+                    return (
+                        '<button type="button" class="rollout-sort-button' +
+                        (active ? ' active' : '') +
+                        '" aria-pressed="' +
+                        (active ? 'true' : 'false') +
+                        '" onclick="setRolloutSortMetric(\'' +
+                        metric +
+                        '\')">' +
+                        rolloutMetricLabel(metric) +
+                        '</button>'
+                    );
+                }).join('') +
+                '</div>'
+            );
+        }
+
+        function setRolloutSortMetric(metric) {
+            if (!['final', 'single', 'group'].includes(metric) || rolloutSortMetric === metric) {
+                return;
+            }
+            const selectedCluster = clusteredData[currentClusterIndex];
+            const selectedSlot =
+                selectedCluster && currentRolloutIndex >= 0
+                    ? selectedCluster.rollouts[currentRolloutIndex]
+                    : null;
+            rolloutSortMetric = metric;
+            clusteredData.forEach(function (cluster) {
+                cluster.rollouts = sortRolloutsByMetric(cluster.rollouts, rolloutSortMetric);
+            });
+
+            const panel = document.getElementById('rolloutPanel');
+            if (!panel || currentClusterIndex < 0 || !clusteredData[currentClusterIndex]) {
+                return;
+            }
+            panel.innerHTML = renderRolloutList(currentClusterIndex);
+            const cluster = clusteredData[currentClusterIndex];
+            if (!selectedSlot) {
+                currentRolloutIndex = -1;
+                return;
+            }
+            currentRolloutIndex = cluster.rollouts.indexOf(selectedSlot);
+            panel.querySelectorAll('.rollout-item').forEach(function (item, idx) {
+                item.classList.toggle('selected', idx === currentRolloutIndex);
+            });
+            updateSelectedRolloutRoundBadge(
+                currentClusterIndex,
+                currentRolloutIndex,
+                selectedSlot._full
+            );
+        }
+
         function renderRolloutList(clusterIdx) {
             const cluster = clusteredData[clusterIdx];
             if (!cluster) {
                 return renderEmptyRolloutListPanel('当前筛选条件下暂无 Rollout');
             }
-            const scores = cluster.rollouts.map((r) => rolloutScore(r));
+            const scores = cluster.rollouts.map(rolloutPrimaryScore);
             const maxScore = scores.length ? Math.max(...scores) : 0;
             const minScore = scores.length ? Math.min(...scores) : 0;
+            const hasCompositeRewards = !!cluster.hasCompositeRewards;
+            const componentMeta = hasCompositeRewards
+                ? '<span>Avg Final ' + escapeHtml(formatRewardValue(cluster.avgFinal)) +
+                    '</span><span>Avg Single ' + escapeHtml(formatRewardValue(cluster.avgSingle)) +
+                    '</span><span>Avg Group ' + escapeHtml(formatRewardValue(cluster.avgGroup)) + '</span>'
+                : '';
 
             return `
                 <div class="rollout-panel-header">
-                    <div class="rollout-panel-title">🎯 Rollout（相对最高分）</div>
+                    <div class="rollout-panel-title">🎯 Rollout（${hasCompositeRewards ? 'Final 为主分' : '相对最高分'}）</div>
+                    ${renderRolloutSortControls(hasCompositeRewards)}
                     <div class="rollout-panel-meta">
                         <span>共 ${cluster.count} 条</span>
                         <span>最高 ${maxScore.toFixed(3)}</span>
                         <span>最低 ${minScore.toFixed(3)}</span>
+                        ${componentMeta}
                     </div>
                 </div>
                 <div class="rollout-list">
@@ -5147,41 +5647,130 @@
         }
 
         function renderRolloutItem(rollout, clusterIdx, rolloutIdx, maxScore, minScore) {
-            const score = rolloutScore(rollout);
-            const runTimeSec = rolloutRunTimeSeconds(rollout);
-            const displayId = rolloutDisplayId(rollout);
-            const delta = score - maxScore;
-            const deltaStr = delta === 0 ? '与最高相同' : (delta >= 0 ? '' : '较最高 ' + delta.toFixed(3));
-            const finalReward = rolloutFinalReward(rollout);
-            const llmReward = rolloutLlmReward(rollout);
-            const finalRewardHtml = finalReward != null
-                ? '<span class="score-delta">Final ' + escapeHtml(formatRewardValue(finalReward)) + '</span>'
+            const primaryScore = rolloutPrimaryScore(rollout);
+            const singleReward = rolloutSingleReward(rollout);
+            const groupReward = rolloutGroupReward(rollout);
+            const explicitFinalReward = rolloutFinalReward(rollout);
+            const hasCompositeRewards = singleReward != null && groupReward != null;
+            const finalReward = explicitFinalReward != null
+                ? explicitFinalReward
+                : (hasCompositeRewards ? singleReward * groupReward : null);
+            const displayScore = hasCompositeRewards && finalReward != null ? finalReward : primaryScore;
+            const delta = displayScore - maxScore;
+            const deltaStr = Math.abs(delta) < 1e-12
+                ? (hasCompositeRewards ? '最高 Final' : '最高分')
+                : '相对最高 ' + delta.toFixed(3);
+            const usesSchemaV2 = Number(rollout.schema_version) >= 2;
+            const bottleneck = hasCompositeRewards && !usesSchemaV2
+                ? rolloutRewardBottleneck(singleReward, groupReward)
+                : null;
+            const singleClass =
+                bottleneck && (bottleneck.key === 'single' || bottleneck.key === 'both')
+                    ? ' is-bottleneck'
+                    : '';
+            const groupClass =
+                bottleneck && (bottleneck.key === 'group' || bottleneck.key === 'both')
+                    ? ' is-bottleneck'
+                    : '';
+            const equationHtml = hasCompositeRewards
+                ? '<div class="reward-equation">' +
+                    '<span class="reward-component' + singleClass + '">Single <strong>' +
+                    escapeHtml(formatRewardValue(singleReward)) +
+                    '</strong></span><span class="reward-multiply">' +
+                    (usesSchemaV2 ? '·' : '×') +
+                    '</span><span class="reward-component' + groupClass + '">Group <strong>' +
+                    escapeHtml(formatRewardValue(groupReward)) +
+                    '</strong></span></div>'
                 : '';
-            const llmRewardHtml = llmReward != null
+            const llmReward = rolloutLlmReward(rollout);
+            const legacyRewardHtml = !hasCompositeRewards && explicitFinalReward != null
+                ? '<span class="score-delta">Final ' +
+                    escapeHtml(formatRewardValue(explicitFinalReward)) +
+                    '</span>'
+                : '';
+            const llmRewardHtml = !hasCompositeRewards && llmReward != null
                 ? '<span class="score-delta">LLM ' + escapeHtml(formatRewardValue(llmReward)) + '</span>'
                 : '';
+            const bottleneckHtml = bottleneck
+                ? '<span class="reward-bottleneck-hint">' + escapeHtml(bottleneck.label) + '</span>'
+                : '';
+            const sortRankHtml = hasCompositeRewards
+                ? '<span class="score-delta">' +
+                    rolloutMetricLabel(rolloutSortMetric) +
+                    ' 排名 #' +
+                    (rolloutIdx + 1) +
+                    '</span>'
+                : '';
             const range = maxScore - minScore;
-            const barPct = range === 0 ? 100 : Math.max(5, Math.min(100, ((score - minScore) / range) * 100));
+            const barPct =
+                displayScore >= 0 && displayScore <= 1
+                    ? displayScore * 100
+                    : (range === 0
+                        ? 100
+                        : Math.max(5, Math.min(100, ((displayScore - minScore) / range) * 100)));
 
             return `
                 <div class="rollout-item" role="button" tabindex="0" onclick="selectRollout(${clusterIdx}, ${rolloutIdx})">
                     <div class="rollout-info">
                         <div class="score-compact">
-                            <span class="score-value">${score.toFixed(3)}</span>
-                            <span class="score-delta ${delta === 0 ? 'best' : ''}">${deltaStr}</span>
-                            ${finalRewardHtml}
-                            ${llmRewardHtml}
-                            <div class="score-bar-track" aria-hidden="true">
-                                <div class="score-bar-fill ${scoreBarClass(score)}" style="width: ${barPct}%;"></div>
+                            <div class="score-primary-row">
+                                <span class="rollout-round-label">#${rolloutIdx + 1}</span>
+                                <span class="score-value"><span class="score-main-label">${hasCompositeRewards ? 'Final' : 'Score'}</span>${displayScore.toFixed(3)}</span>
                             </div>
-                        </div>
-                        <div class="rollout-meta">
-                            <div><strong>ID</strong> ${escapeHtml(displayId.length > 20 ? displayId.substring(0, 20) + '…' : displayId)}</div>
-                            <div><strong>时间</strong> ${rollout.timestamp?.substring(11, 19) || 'N/A'} · <strong>运行</strong> ${runTimeSec != null ? runTimeSec.toFixed(2) : 'N/A'}s${rollout.tokens != null ? ' · <strong>Tokens</strong> ' + escapeHtml(String(rollout.tokens)) : ''}${getRolloutDataSourceValue(rollout) ? ' · <strong>源</strong> ' + escapeHtml(dataSourceLabelFromValue(getRolloutDataSourceValue(rollout))) : ''}</div>
+                            ${equationHtml}
+                            <div class="score-secondary-row">
+                                <span class="score-delta ${Math.abs(delta) < 1e-12 ? 'best' : ''}">${deltaStr}</span>
+                                ${sortRankHtml}
+                                ${bottleneckHtml}
+                                ${legacyRewardHtml}
+                                ${llmRewardHtml}
+                            </div>
+                            <div class="score-bar-track" aria-hidden="true">
+                                <div class="score-bar-fill ${scoreBarClass(displayScore)}" style="width: ${Math.max(0, barPct)}%;"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             `;
+        }
+        function rolloutTurnCount(rollout) {
+            if (!rollout || !Array.isArray(rollout.messages)) {
+                return null;
+            }
+            const messages = rollout.messages;
+            const { lastUserIdx } = findFirstLastUserIndex(messages);
+            if (lastUserIdx < 0) {
+                return 0;
+            }
+            return messages.slice(lastUserIdx + 1).reduce(function (count, msg) {
+                return count + (msg && msg.role === 'assistant' ? 1 : 0);
+            }, 0);
+        }
+
+        function updateSelectedRolloutRoundBadge(clusterIdx, rolloutIdx, rollout) {
+            const badge = document.getElementById('selectedRolloutRoundBadge');
+            const cluster = clusteredData[clusterIdx];
+            if (!badge || !cluster || rolloutIdx < 0 || rolloutIdx >= cluster.rollouts.length) {
+                if (badge) badge.style.display = 'none';
+                return;
+            }
+            const turns = rolloutTurnCount(rollout);
+            badge.textContent =
+                '当前第 ' +
+                (rolloutIdx + 1) +
+                '/' +
+                cluster.rollouts.length +
+                ' 条 · ' +
+                (turns == null ? '轮次加载中' : '轨迹 ' + turns + ' 轮');
+            badge.style.display = 'inline-flex';
+        }
+
+        function hideSelectedRolloutRoundBadge() {
+            const badge = document.getElementById('selectedRolloutRoundBadge');
+            if (badge) {
+                badge.style.display = 'none';
+                badge.textContent = '';
+            }
         }
 
         function scrollDetailToLastAssistant() {
@@ -5206,6 +5795,9 @@
         async function selectRolloutAsync(clusterIdx, rolloutIdx) {
             currentRolloutIndex = rolloutIdx;
 
+            const selectedSlot = clusteredData[clusterIdx].rollouts[rolloutIdx];
+            updateSelectedRolloutRoundBadge(clusterIdx, rolloutIdx, selectedSlot && selectedSlot._full);
+
             document.querySelectorAll('.rollout-item').forEach((item, idx) => {
                 if (idx === rolloutIdx) {
                     item.classList.add('selected');
@@ -5214,7 +5806,7 @@
                 }
             });
 
-            const slot = clusteredData[clusterIdx].rollouts[rolloutIdx];
+            const slot = selectedSlot;
             const detailEl = document.querySelector('.detail-content');
 
             if (slot._full) {
@@ -5235,7 +5827,7 @@
             }
 
             setDetailJsonToolbarVisible(false);
-            clearRewardPanel('正在加载 Reward 详情…');
+            clearRewardPanel('正在加载 Reward 构成与详情…');
             detailEl.innerHTML =
                 '<div class="loading" style="padding:24px;"><div class="loading-spinner"></div><div>正在加载完整轨迹…</div></div>';
 
@@ -5275,6 +5867,7 @@
                     __source_file: slot.file,
                     __sample_index: slot.sample_index != null ? slot.sample_index : full && full.__sample_index
                 });
+                updateSelectedRolloutRoundBadge(clusterIdx, rolloutIdx, slot._full);
                 const rt = rolloutRunTimeSeconds(slot._full);
                 if (rt != null) {
                     slot.run_time = rt;
@@ -6276,7 +6869,7 @@
             setDetailSplitHasReward(false);
             body.innerHTML =
                 '<div class="reward-panel-empty">' +
-                escapeHtml(message || '选择 Rollout 后显示 Reward 详情') +
+                escapeHtml(message || '选择 Rollout 后显示 Reward 构成与详情') +
                 '</div>';
         }
 
@@ -6379,6 +6972,138 @@
             return map;
         }
 
+        function trackedToolResultKind(toolName) {
+            const normalized = String(toolName || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '');
+            if (
+                normalized === 'finquery' ||
+                normalized === 'queryfinancialdata' ||
+                normalized.indexOf('finquery') >= 0
+            ) {
+                return 'finquery';
+            }
+            if (
+                normalized === 'search' ||
+                normalized === 'searchtool' ||
+                normalized === 'searchweb' ||
+                normalized === 'websearch'
+            ) {
+                return 'search';
+            }
+            return '';
+        }
+
+        function toolResultContentToText(content) {
+            if (typeof content === 'string') {
+                return content;
+            }
+            if (Array.isArray(content)) {
+                return content.map(function (part) {
+                    if (part && typeof part === 'object') {
+                        if (part.text != null) return String(part.text);
+                        if (part.content != null) return String(part.content);
+                    }
+                    return part == null ? '' : String(part);
+                }).join('\n');
+            }
+            if (content && typeof content === 'object') {
+                try {
+                    return JSON.stringify(content);
+                } catch {
+                    return String(content);
+                }
+            }
+            return content == null ? '' : String(content);
+        }
+
+        function parseLocalizedInteger(raw) {
+            const normalized = String(raw || '')
+                .replace(/[０-９]/g, function (ch) {
+                    return String(ch.charCodeAt(0) - 0xff10);
+                })
+                .replace(/[\s,，]/g, '');
+            if (!/^\d+$/.test(normalized)) {
+                return null;
+            }
+            const value = parseInt(normalized, 10);
+            return Number.isSafeInteger(value) ? value : null;
+        }
+
+        function sumMatchedToolCounts(text, pattern) {
+            let total = 0;
+            let found = false;
+            let match;
+            while ((match = pattern.exec(text)) !== null) {
+                const value = parseLocalizedInteger(match[1]);
+                if (value != null) {
+                    total += value;
+                    found = true;
+                }
+                if (match[0] === '') {
+                    pattern.lastIndex += 1;
+                }
+            }
+            return found ? total : null;
+        }
+
+        function extractTrackedToolResultCount(content, kind) {
+            const resultText = toolResultContentToText(content);
+            if (!resultText) {
+                return null;
+            }
+            if (kind === 'finquery') {
+                const finQueryCount = sumMatchedToolCounts(
+                    resultText,
+                    /为您找到\s*([0-9０-９][0-9０-９\s,，]*)\s*条(?:数据|结果)?/g
+                );
+                if (finQueryCount != null) {
+                    return finQueryCount;
+                }
+                return sumMatchedToolCounts(
+                    resultText,
+                    /(?:一共|共计|共)\s*找到\s*([0-9０-９][0-9０-９\s,，]*)\s*条(?:数据|结果)?/g
+                );
+            }
+            if (kind === 'search') {
+                const chineseCount = sumMatchedToolCounts(
+                    resultText,
+                    /(?:一共|共计|共)\s*找到\s*([0-9０-９][0-9０-９\s,，]*)\s*条(?:数据|结果)?/g
+                );
+                if (chineseCount != null) {
+                    return chineseCount;
+                }
+                return sumMatchedToolCounts(
+                    resultText,
+                    /Results?\s*:\s*([0-9][0-9\s,]*)\s+results?\s+in\s+total/gi
+                );
+            }
+            return null;
+        }
+
+        function renderTrackedToolResultBadge(toolName, content) {
+            const kind = trackedToolResultKind(toolName);
+            if (!kind) {
+                return '';
+            }
+            const displayName = kind === 'finquery' ? 'FinQuery' : 'Search';
+            const count = extractTrackedToolResultCount(content, kind);
+            if (count == null) {
+                return (
+                    '<span class="tool-result-count-badge failure" title="未能从工具结果中提取数量">' +
+                    displayName +
+                    ' · 失败</span>'
+                );
+            }
+            return (
+                '<span class="tool-result-count-badge success" title="无需展开即可查看工具返回数量">' +
+                displayName +
+                ' · ' +
+                count +
+                ' 条</span>'
+            );
+        }
+
         function renderMessages(messages) {
             if (!messages || messages.length === 0) return '<p>无消息数据</p>';
 
@@ -6394,13 +7119,7 @@
                 }
             }
 
-            let lastUserIndex = -1;
-            for (let j = messages.length - 1; j >= 0; j--) {
-                if (messages[j].role === 'user') {
-                    lastUserIndex = j;
-                    break;
-                }
-            }
+            const { lastUserIdx: lastUserIndex } = findFirstLastUserIndex(messages);
 
             return `
                 <div class="messages-container">
@@ -6465,6 +7184,10 @@
                               escapeHtml(toolName) +
                               '</span>'
                             : '';
+                        const toolResultCountBadge =
+                            msg.role === 'tool'
+                                ? renderTrackedToolResultBadge(toolName, rawContent)
+                                : '';
                         const nativeTcHtml =
                             msg.role === 'assistant' &&
                             Array.isArray(msg.tool_calls) &&
@@ -6479,6 +7202,7 @@
                                     <div class="message-header-left">
                                         <span>${msg.role}${genTimeLabel}</span>
                                         ${toolNameBadge}
+                                        ${toolResultCountBadge}
                                         ${isLastUser ? '<span class="current-turn-badge">当前问句</span>' : ''}
                                         ${showCodeInterpreterBadge ? '<span class="code-interpreter-call-badge">调用 CodeInterpreter</span>' : ''}
                                         <span class="message-index">#${idx + 1}</span>
@@ -6578,7 +7302,7 @@
                 html += '</tr>';
             }
             html += '</tbody></table>';
-            return html;
+            return '<div class="markdown-table-scroll">' + html + '</div>';
         }
 
         function parseFetchWebTableRows(raw) {
@@ -6610,7 +7334,7 @@
                 html += '</tr>';
             });
             html += '</tbody></table>';
-            return html;
+            return '<div class="markdown-table-scroll">' + html + '</div>';
         }
 
         function extractFetchWebTables(text) {
@@ -6815,10 +7539,23 @@
             return { text: cleaned, blocks };
         }
 
+        function prepareApplyMarkdownBlocks(text) {
+            return String(text ?? '').replace(
+                /<apply>\s*([\s\S]*?)\s*<\/apply>/gi,
+                function (_full, inner) {
+                    return (
+                        '\n\nAPPLY_MARKDOWN_OPEN_TAG\n\n' +
+                        String(inner).trim() +
+                        '\n\nAPPLY_MARKDOWN_CLOSE_TAG\n\n'
+                    );
+                }
+            );
+        }
+
         // 简单的markdown渲染器（含有序列表、脚注引用、内嵌 div HTML）
         function simpleMarkdown(text) {
             const mdFences = [];
-            let t = String(text ?? '');
+            let t = prepareApplyMarkdownBlocks(text);
             t = t.replace(/```(?:markdown|md)\r?\n([\s\S]*?)```/gi, function (_, inner) {
                 const id = mdFences.length;
                 mdFences.push(inner);
@@ -6905,6 +7642,12 @@
                 );
             }
 
+            html = html
+                .split('APPLY_MARKDOWN_OPEN_TAG')
+                .join('&lt;apply&gt;')
+                .split('APPLY_MARKDOWN_CLOSE_TAG')
+                .join('&lt;/apply&gt;');
+
             return html;
         }
 
@@ -6912,8 +7655,18 @@
             const reward = getRewardContainer(rollout);
             const info = getRewardInfoFromRollout(rollout);
             if (!reward || !info) return '';
-            const ruleRewards = info.rule_reward_info || reward.rule_reward_info || {};
             const groundTruth = extractGroundTruthFromRollout(rollout);
+            const rewardInfoObject = function (value) {
+                return value && typeof value === 'object' && !Array.isArray(value)
+                    ? value
+                    : null;
+            };
+            const isGroupedRewardDetail =
+                rollout.__sample_index != null && rolloutHasCompositeRewards(rollout);
+            const singleRewardInfo = rewardInfoObject(rollout.single_reward_info);
+            const groupRewardInfo =
+                rewardInfoObject(rollout.group_reward_info) ||
+                (isGroupedRewardDetail ? info : null);
             const zhLabel = {
                 dimension: '扣分维度',
                 rule: '触犯规则',
@@ -6982,17 +7735,59 @@
             }
 
 
-            function renderRolloutInfosCurrent() {
-                const rolloutInfo = getCurrentRolloutInfo(rollout);
+            function currentRolloutInfoFrom(detailInfo) {
+                if (!detailInfo || typeof detailInfo !== 'object') {
+                    return null;
+                }
+                if (detailInfo.current_rollout_info && typeof detailInfo.current_rollout_info === 'object' && !Array.isArray(detailInfo.current_rollout_info)) {
+                    return detailInfo.current_rollout_info;
+                }
+                if (detailInfo.rollout_info && typeof detailInfo.rollout_info === 'object' && !Array.isArray(detailInfo.rollout_info)) {
+                    return detailInfo.rollout_info;
+                }
+                const idx = rollout.__sample_index != null ? Number(rollout.__sample_index) : NaN;
+                if (Array.isArray(detailInfo.rollout_infos) && Number.isInteger(idx) && idx >= 0) {
+                    const item = detailInfo.rollout_infos[idx];
+                    if (item && typeof item === 'object' && !Array.isArray(item)) {
+                        return item;
+                    }
+                }
+                return null;
+            }
+
+            function renderRolloutInfosCurrent(detailInfo) {
+                const rolloutInfo = currentRolloutInfoFrom(detailInfo);
                 if (!rolloutInfo) {
                     return '';
                 }
-                const idxText = rollout.__sample_index != null ? '[' + escapeHtml(String(Number(rollout.__sample_index))) + ']' : '';
+                const visibleFields = [
+                    'turns',
+                    'turn_penalty',
+                    'turn_bonus',
+                    'answer_tokens',
+                    'answer_length_penalty',
+                    'answer_length_bonus',
+                    'scores',
+                    'deduction_items'
+                ];
+                const visibleRolloutInfo = {};
+                visibleFields.forEach(function (field) {
+                    if (Object.prototype.hasOwnProperty.call(rolloutInfo, field)) {
+                        visibleRolloutInfo[field] = rolloutInfo[field];
+                    }
+                });
+                const sampleText =
+                    rollout.__sample_index != null
+                        ? '（Sample ' +
+                            escapeHtml(String(Number(rollout.__sample_index) + 1)) +
+                            (rollout.__sample_count != null ? ' / ' + escapeHtml(String(rollout.__sample_count)) : '') +
+                            '）'
+                        : '';
                 return (
                     '<details style="margin-top:10px;" open>' +
-                    '<summary><strong>rollout_infos' + idxText + '</strong></summary>' +
+                    '<summary><strong>当前样本的 Group Reward 分解' + sampleText + '</strong></summary>' +
                     '<pre style="margin:6px 0 0 0;padding:8px 10px;background:rgba(0,0,0,0.035);border-radius:6px;font-size:12px;white-space:pre-wrap;word-break:break-word;line-height:1.5;max-height:320px;overflow:auto;">' +
-                    escapeHtml(JSON.stringify(rolloutInfo, null, 2)) +
+                    escapeHtml(JSON.stringify(visibleRolloutInfo, null, 2)) +
                     '</pre></details>'
                 );
             }
@@ -7095,66 +7890,251 @@
                 );
             }
 
+            function renderRuleRewards(ruleRewards, rewardLabel) {
+                if (!ruleRewards || typeof ruleRewards !== 'object' || Object.keys(ruleRewards).length === 0) {
+                    return '';
+                }
+                const hasViolation = Object.values(ruleRewards).some(function (data) {
+                    const value = Array.isArray(data) ? data[0] : data;
+                    const numericValue = typeof value === 'number' ? value : Number(value);
+                    return Number.isFinite(numericValue) && Math.abs(numericValue) > 1e-12;
+                });
+                return (
+                    '<details style="margin-top:10px;"' + (hasViolation ? ' open' : '') + '><summary><strong>' +
+                    escapeHtml(rewardLabel + ' 规则奖励') +
+                    '</strong></summary>' +
+                    Object.entries(ruleRewards).map(function ([rule, data]) {
+                        const value = Array.isArray(data)
+                            ? String(data[0]) + (data.length > 1 ? ' (' + String(data[1]) + ')' : '')
+                            : String(data);
+                        return (
+                            '<div class="reward-detail" style="margin-left:15px;">- ' +
+                            escapeHtml(rule) +
+                            ': ' +
+                            escapeHtml(value) +
+                            '</div>'
+                        );
+                    }).join('') +
+                    '</details>'
+                );
+            }
+
+            function renderRewardDetailContent(detailInfo, options) {
+                if (!detailInfo || typeof detailInfo !== 'object') {
+                    return '';
+                }
+                const rr = parseRewardResponseObject(detailInfo.reward_response);
+                const sc =
+                    detailInfo.scores && typeof detailInfo.scores === 'object'
+                        ? detailInfo.scores
+                        : ((rr && rr.scores) || {});
+                const parts = [];
+                const shouldShowRawResponse =
+                    options.showRewardResponseRaw && detailInfo.reward_response != null;
+                if (
+                    shouldShowRawResponse ||
+                    (!rr && typeof detailInfo.reward_response === 'string' && detailInfo.reward_response.trim())
+                ) {
+                    const rawResponseText =
+                        typeof detailInfo.reward_response === 'string'
+                            ? detailInfo.reward_response.trim()
+                            : JSON.stringify(detailInfo.reward_response, null, 2);
+                    parts.push(
+                        '<details style="margin-top:10px;"><summary><strong>Reward 原始响应</strong></summary>' +
+                        '<pre style="margin:6px 0 0;padding:8px 10px;background:rgba(0,0,0,0.035);border-radius:6px;font-size:12px;white-space:pre-wrap;word-break:break-word;line-height:1.5;max-height:320px;overflow:auto;">' +
+                        escapeHtml(rawResponseText) +
+                        '</pre></details>'
+                    );
+                }
+                if (options.showScoreDetails !== false && (sc.trajectory != null || sc.answer != null)) {
+                    parts.push(
+                        '<div class="reward-detail"><strong>Trajectory 评分:</strong> ' +
+                        escapeHtml(sc.trajectory != null ? String(sc.trajectory) : 'N/A') +
+                        '</div>'
+                    );
+                    parts.push(
+                        '<div class="reward-detail"><strong>Answer 评分:</strong> ' +
+                        escapeHtml(sc.answer != null ? String(sc.answer) : 'N/A') +
+                        '</div>'
+                    );
+                }
+
+                if (options.showAllRewardValues) {
+                    const groupReward = rolloutGroupReward(rollout);
+                    const finalReward = rolloutFinalReward(rollout);
+                    const singleReward = rolloutSingleReward(rollout);
+                    const llmReward = rolloutLlmReward(rollout);
+                    if (groupReward != null) {
+                        parts.push('<div class="reward-detail"><strong>Group Reward（组奖励）:</strong> ' + escapeHtml(formatRewardValue(groupReward)) + '</div>');
+                    }
+                    if (finalReward != null) {
+                        parts.push('<div class="reward-detail"><strong>Final Reward（最终奖励）:</strong> ' + escapeHtml(formatRewardValue(finalReward)) + '</div>');
+                    }
+                    if (singleReward != null) {
+                        parts.push('<div class="reward-detail"><strong>Single Reward（单轨迹奖励）:</strong> ' + escapeHtml(formatRewardValue(singleReward)) + '</div>');
+                    }
+                    if (llmReward != null) {
+                        parts.push('<div class="reward-detail"><strong>LLM Reward:</strong> ' + escapeHtml(formatRewardValue(llmReward)) + '</div>');
+                    }
+                } else if (options.rewardValue != null) {
+                    parts.push(
+                        '<div class="reward-detail"><strong>' +
+                        escapeHtml(options.rewardLabel) +
+                        ':</strong> ' +
+                        escapeHtml(formatRewardValue(options.rewardValue)) +
+                        '</div>'
+                    );
+                    const detailLlmReward =
+                        typeof detailInfo.llm_reward === 'number'
+                            ? detailInfo.llm_reward
+                            : (rr && typeof rr.llm_reward === 'number' ? rr.llm_reward : null);
+                    if (
+                        detailLlmReward != null &&
+                        (options.alwaysShowLlmReward || Math.abs(detailLlmReward - Number(options.rewardValue)) > 1e-9)
+                    ) {
+                        parts.push('<div class="reward-detail"><strong>LLM Reward:</strong> ' + escapeHtml(formatRewardValue(detailLlmReward)) + '</div>');
+                    }
+                }
+
+                const currentRolloutInfo = currentRolloutInfoFrom(detailInfo);
+                const deductionItems =
+                    (rr && rr.deduction_items) ||
+                    detailInfo.deduction_items ||
+                    (currentRolloutInfo && currentRolloutInfo.deduction_items) ||
+                    null;
+                if (options.showDeductionItems !== false) {
+                    parts.push(renderDeductionItemsSection(deductionItems));
+                }
+                if (options.includeGroupBreakdown) {
+                    parts.push(renderRolloutInfosCurrent(detailInfo));
+                }
+                const rawOutputs =
+                    detailInfo.raw_outputs && typeof detailInfo.raw_outputs === 'object'
+                        ? detailInfo.raw_outputs
+                        : (rr && rr.raw_outputs);
+                if (options.showRawOutput !== false) {
+                    parts.push(
+                        '<details style="margin-top:10px;"><summary><strong>' +
+                        escapeHtml(options.rawOutputTitle) +
+                        '</strong></summary>' +
+                        (rawOutputs && typeof rawOutputs === 'object'
+                            ? renderRawOutputs(rawOutputs)
+                            : '<div class="reward-detail-empty" style="margin-top:8px;">未提供可解析的原始输出。</div>') +
+                        '</details>'
+                    );
+                }
+                const auxSource = options.auxSource || {};
+                if (options.showAuxSections !== false) {
+                    parts.push(renderAuxRewardSection('并行调用信息', detailInfo.parallel_call_info || auxSource.parallel_call_info));
+                    parts.push(renderAuxRewardSection('FinQuery 输入惩罚', detailInfo.finquery_input_penalty_info || auxSource.finquery_input_penalty_info));
+                    parts.push(renderAuxRewardSection('Reward Clamp 信息', detailInfo.reward_clamp_info || auxSource.reward_clamp_info));
+                }
+                parts.push(
+                    renderRuleRewards(
+                        detailInfo.rule_reward_info || auxSource.rule_reward_info || {},
+                        options.rewardLabel
+                    )
+                );
+                return parts.join('');
+            }
+
+            function renderRewardDetailSection(options) {
+                const hasInfo =
+                    options.info &&
+                    typeof options.info === 'object' &&
+                    Object.keys(options.info).length > 0;
+                const content = hasInfo
+                    ? renderRewardDetailContent(options.info, options)
+                    : '';
+                return (
+                    '<details class="reward-detail-section reward-detail-section--' +
+                    escapeHtml(options.kind) +
+                    '"' +
+                    (options.open ? ' open' : '') +
+                    '><summary><span class="reward-detail-section-summary">' +
+                    '<span class="reward-detail-section-title"><strong>' +
+                    escapeHtml(options.title) +
+                    '</strong><small>' +
+                    escapeHtml(options.subtitle) +
+                    '</small></span><span class="reward-detail-section-value">' +
+                    escapeHtml(formatRewardValue(options.rewardValue)) +
+                    '</span></span></summary><div class="reward-detail-section-body">' +
+                    (options.source
+                        ? '<div class="reward-detail-source">来源：' + escapeHtml(options.source) + '</div>'
+                        : '') +
+                    (content || '<div class="reward-detail-empty">' + escapeHtml(options.emptyText) + '</div>') +
+                    '</div></details>'
+                );
+            }
+
+            if (isGroupedRewardDetail) {
+                const singleReward = rolloutSingleReward(rollout);
+                const groupReward = rolloutGroupReward(rollout);
+                const singleSource =
+                    rollout.__matched_rollout_file
+                        ? String(rollout.__matched_rollout_step || '') +
+                            (rollout.__matched_rollout_step ? '/' : '') +
+                            String(rollout.__matched_rollout_file)
+                        : '';
+                const groupSource =
+                    String(rollout.__source_file || rollout.file || '当前 group 文件') +
+                    ' · Sample ' +
+                    String(Number(rollout.__sample_index) + 1) +
+                    (rollout.__sample_count != null ? ' / ' + String(rollout.__sample_count) : '');
+                return `
+                    <div class="reward-info">
+                        ${renderGroundTruthSection(groundTruth)}
+                        ${renderRewardDetailSection({
+                            kind: 'single',
+                            title: 'Single Reward 详情',
+                            subtitle: singleRewardInfo ? '单轨迹奖励 · 来自匹配的普通 rollout' : '单轨迹奖励 · 暂无原始判分详情',
+                            rewardLabel: 'Single Reward（单轨迹奖励）',
+                            rewardValue: singleReward,
+                            info: singleRewardInfo,
+                            source: singleSource,
+                            rawOutputTitle: 'Single Reward 原始输出',
+                            includeGroupBreakdown: false,
+                            auxSource: reward,
+                            open: false,
+                            emptyText: rollout.__match_failed
+                                ? '未匹配到对应的普通 rollout；当前只能显示 Single Reward 数值。'
+                                : '当前轨迹未提供 Single Reward 原始详情。'
+                        })}
+                        ${renderRewardDetailSection({
+                            kind: 'group',
+                            title: 'Group Reward 详情',
+                            subtitle: '组奖励 · 来自当前 group sample',
+                            rewardLabel: 'Group Reward（组奖励）',
+                            rewardValue: groupReward,
+                            info: groupRewardInfo,
+                            source: groupSource,
+                            rawOutputTitle: 'Group Reward 原始输出',
+                            includeGroupBreakdown: true,
+                            showRawOutput: false,
+                            showRewardResponseRaw: true,
+                            showDeductionItems: false,
+                            showScoreDetails: false,
+                            showAuxSections: false,
+                            alwaysShowLlmReward: true,
+                            auxSource: null,
+                            open: true,
+                            emptyText: '当前 group sample 未提供 Group Reward 原始详情。'
+                        })}
+                    </div>
+                `;
+            }
+
             return `
                 <div class="reward-info">
                     ${renderGroundTruthSection(groundTruth)}
-                    ${(function() {
-                        const rr = parseRewardResponseObject(info.reward_response);
-                        const sc =
-                            info.scores && typeof info.scores === 'object'
-                                ? info.scores
-                                : ((rr && rr.scores) || {});
-                        const parts = [];
-                        if (sc.trajectory != null || sc.answer != null) {
-                            parts.push('<div class="reward-detail"><strong>Trajectory 评分:</strong> ' + (sc.trajectory != null ? sc.trajectory : 'N/A') + '</div>');
-                            parts.push('<div class="reward-detail"><strong>Answer 评分:</strong> ' + (sc.answer != null ? sc.answer : 'N/A') + '</div>');
-                        }
-                        const groupReward = rollout.group_reward != null ? rollout.group_reward : info.group_reward;
-                        if (groupReward != null) {
-                            parts.push('<div class="reward-detail"><strong>Group Reward:</strong> ' + escapeHtml(formatRewardValue(groupReward)) + '</div>');
-                        }
-                        const rrFinal = rolloutFinalReward(rollout);
-                        if (rrFinal != null) {
-                            parts.push('<div class="reward-detail"><strong>Final Reward:</strong> ' + escapeHtml(formatRewardValue(rrFinal)) + '</div>');
-                        }
-                        const singleReward = rollout.single_reward != null ? rollout.single_reward : info.single_reward;
-                        if (singleReward != null) {
-                            parts.push('<div class="reward-detail"><strong>Single Reward:</strong> ' + escapeHtml(formatRewardValue(singleReward)) + '</div>');
-                        }
-                        const llmReward = rolloutLlmReward(rollout);
-                        if (llmReward != null) {
-                            parts.push('<div class="reward-detail"><strong>LLM Reward:</strong> ' + escapeHtml(formatRewardValue(llmReward)) + '</div>');
-                        }
-                        parts.push(renderRolloutInfosCurrent());
-                        const currentRolloutInfo = getCurrentRolloutInfo(rollout);
-                        const deductionItems =
-                            (rr && rr.deduction_items) ||
-                            info.deduction_items ||
-                            (currentRolloutInfo && currentRolloutInfo.deduction_items) ||
-                            null;
-                        parts.push(renderDeductionItemsSection(deductionItems));
-                        const rawOutputs =
-                            info.raw_outputs && typeof info.raw_outputs === 'object'
-                                ? info.raw_outputs
-                                : (rr && rr.raw_outputs);
-                        parts.push('<details style="margin-top:10px;"><summary><strong>Reward 原始输出</strong></summary>');
-                        parts.push(renderRawOutputs(rawOutputs));
-                        parts.push('</details>');
-                        return parts.join('');
-                    })()}
-                    ${renderAuxRewardSection('并行调用信息', reward.parallel_call_info)}
-                    ${renderAuxRewardSection('FinQuery 输入惩罚', reward.finquery_input_penalty_info)}
-                    ${renderAuxRewardSection('Reward Clamp 信息', reward.reward_clamp_info)}
-                    ${Object.keys(ruleRewards).length > 0 ? `
-                        <div style="margin-top: 10px;">
-                            <strong>规则奖励:</strong>
-                            ${Object.entries(ruleRewards).map(([rule, data]) => `
-                                <div class="reward-detail" style="margin-left: 15px;">
-                                    - ${rule}: ${Array.isArray(data) ? `${data[0]} (${data[1]})` : data}
-                                </div>
-                            `).join('')}
-                        </div>
-                    ` : ''}
+                    ${renderRewardDetailContent(info, {
+                        showAllRewardValues: true,
+                        rewardLabel: 'Reward',
+                        rewardValue: rolloutPrimaryScore(rollout),
+                        rawOutputTitle: 'Reward 原始输出',
+                        includeGroupBreakdown: true,
+                        auxSource: reward
+                    })}
                 </div>
             `;
         }
@@ -7178,9 +8158,9 @@
                         ${rollout.__sample_index != null ? `<div class="metadata-item"><strong>Sample:</strong> ${escapeHtml(String(Number(rollout.__sample_index) + 1))}${rollout.__sample_count != null ? ' / ' + escapeHtml(String(rollout.__sample_count)) : ''}</div>` : ''}
                         ${rollout.__matched_rollout_file ? `<div class="metadata-item"><strong>匹配轨迹:</strong> ${escapeHtml((rollout.__matched_rollout_step ? rollout.__matched_rollout_step + '/' : '') + rollout.__matched_rollout_file)}</div>` : ''}
                         ${rollout.__match_failed ? `<div class="metadata-item"><strong>匹配状态:</strong> 未匹配到普通 rollout，当前展示 group sample</div>` : ''}
-                        ${groupReward != null ? `<div class="metadata-item"><strong>Group Reward:</strong> ${escapeHtml(formatRewardValue(groupReward))}</div>` : ''}
-                        ${finalReward != null ? `<div class="metadata-item"><strong>Final Reward:</strong> ${escapeHtml(formatRewardValue(finalReward))}</div>` : ''}
-                        ${rollout.single_reward != null ? `<div class="metadata-item"><strong>Single Reward:</strong> ${escapeHtml(formatRewardValue(rollout.single_reward))}</div>` : ''}
+                        ${groupReward != null ? `<div class="metadata-item"><strong>Group Reward（组奖励）:</strong> ${escapeHtml(formatRewardValue(groupReward))}</div>` : ''}
+                        ${finalReward != null ? `<div class="metadata-item"><strong>Final Reward（最终奖励）:</strong> ${escapeHtml(formatRewardValue(finalReward))}</div>` : ''}
+                        ${rollout.single_reward != null ? `<div class="metadata-item"><strong>Single Reward（单轨迹奖励）:</strong> ${escapeHtml(formatRewardValue(rollout.single_reward))}</div>` : ''}
                         ${llmReward != null ? `<div class="metadata-item"><strong>LLM Reward:</strong> ${escapeHtml(formatRewardValue(llmReward))}</div>` : ''}
                         <div class="metadata-item"><strong>完成原因:</strong> ${rollout.finish_reason || 'N/A'}</div>
                         <div class="metadata-item"><strong>运行时间:</strong> ${runTimeSec != null ? runTimeSec.toFixed(2) : 'N/A'}s</div>

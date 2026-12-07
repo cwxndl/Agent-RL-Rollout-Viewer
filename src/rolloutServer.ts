@@ -13,9 +13,11 @@ const stat = promisify(fs.stat);
 
 /** 各 step 目录下的摘要缓存文件名（排除在 json 列表外） */
 const SUMMARY_CACHE_FILE = '.agent_rl_viewer_summary.json';
-const SUMMARY_CACHE_VERSION = 9;
+const SUMMARY_CACHE_VERSION = 13;
 const STEP_INDEX_FILE = 'index.jsonl';
 const USER_QUESTION_END_MARKER = '---用户提问结束---';
+const EXACT_ROLLOUT_MATCH_SCORE = 1_000_000;
+const MIN_ROLLOUT_EDGE_MATCH_CHARS = 128;
 
 /** 摘要接口并行读取上限（偏 IO 密集，可略高于 CPU 核数） */
 const SUMMARY_READ_CONCURRENCY = 96;
@@ -141,11 +143,17 @@ function rolloutInfoForSample(
     sampleIndex: number
 ): Record<string, unknown> | undefined {
     return (
+        objectAt(sample.group_reward_rollout_info, sampleIndex) ||
+        objectAt(sample.group_reward_rollout_infos, sampleIndex) ||
         objectAt(sample.rollout_info, sampleIndex) ||
         objectAt(sample.rollout_infos, sampleIndex) ||
+        objectAt(rewardInfo.group_reward_rollout_info, sampleIndex) ||
+        objectAt(rewardInfo.group_reward_rollout_infos, sampleIndex) ||
         objectAt(rewardInfo.rollout_info, sampleIndex) ||
         objectAt(rewardInfo.current_rollout_info, sampleIndex) ||
         objectAt(rewardInfo.rollout_infos, sampleIndex) ||
+        objectAt(group.group_reward_rollout_info, sampleIndex) ||
+        objectAt(group.group_reward_rollout_infos, sampleIndex) ||
         objectAt(group.rollout_info, sampleIndex) ||
         objectAt(group.rollout_infos, sampleIndex)
     );
@@ -334,16 +342,239 @@ interface RawRolloutSummaryEntry {
     file: string;
     summary: Record<string, unknown>;
     conversationHash: string;
+    uid: string;
+    signature: RolloutMatchSignature;
 }
 
 interface RawHistoryHashLookup {
-    byUidAssistant: Map<string, RawRolloutSummaryEntry>;
-    byAssistant: Map<string, RawRolloutSummaryEntry>;
-    ambiguousAssistants: Set<string>;
+    byUid: Map<string, RawRolloutSummaryEntry[]>;
+    all: RawRolloutSummaryEntry[];
 }
 
-function rawHistoryLookupKey(uid: string, assistant: string): string {
-    return uid + '\u0000' + assistant;
+interface RolloutMatchSignature {
+    role: string;
+    finishReason: string;
+    texts: string[];
+}
+
+interface RolloutMatchCandidate {
+    signature: RolloutMatchSignature;
+}
+
+function terminalContentTexts(content: unknown): string[] {
+    const texts: string[] = [];
+    const add = (value: string): void => {
+        const normalized = value.replace(/\r\n/g, '\n').trim();
+        if (normalized && !texts.includes(normalized)) {
+            texts.push(normalized);
+        }
+    };
+    add(messageContentToComparableText(content));
+    if (Array.isArray(content)) {
+        const textParts = (content as Array<{ type?: unknown; text?: unknown }>)
+            .filter(part => part && typeof part === 'object' && part.type === 'text' && typeof part.text === 'string')
+            .map(part => String(part.text));
+        if (textParts.length > 0) {
+            add(textParts[0]);
+            add(textParts[textParts.length - 1]);
+        }
+    }
+    return texts;
+}
+
+function rolloutMatchSignature(data: Record<string, unknown>): RolloutMatchSignature {
+    const messages = Array.isArray(data.messages) ? data.messages : [];
+    const terminal =
+        messages.length > 0 &&
+        messages[messages.length - 1] &&
+        typeof messages[messages.length - 1] === 'object'
+            ? (messages[messages.length - 1] as { role?: unknown; content?: unknown })
+            : {};
+    return {
+        role: typeof terminal.role === 'string' ? terminal.role : '',
+        finishReason: typeof data.finish_reason === 'string' ? data.finish_reason : '',
+        texts: terminalContentTexts(terminal.content)
+    };
+}
+
+function commonPrefixLength(a: string, b: string): number {
+    const limit = Math.min(a.length, b.length);
+    let i = 0;
+    while (i < limit && a.charCodeAt(i) === b.charCodeAt(i)) {
+        i++;
+    }
+    return i;
+}
+
+function commonSuffixLength(a: string, b: string): number {
+    const limit = Math.min(a.length, b.length);
+    let i = 0;
+    while (i < limit && a.charCodeAt(a.length - 1 - i) === b.charCodeAt(b.length - 1 - i)) {
+        i++;
+    }
+    return i;
+}
+
+function rolloutMatchScore(target: RolloutMatchSignature, candidate: RolloutMatchSignature): number {
+    if (!target.role || target.role !== candidate.role) {
+        return 0;
+    }
+    if (target.finishReason && candidate.finishReason && target.finishReason !== candidate.finishReason) {
+        return 0;
+    }
+    let best = 0;
+    for (const targetText of target.texts) {
+        for (const candidateText of candidate.texts) {
+            if (targetText === candidateText) {
+                best = Math.max(best, EXACT_ROLLOUT_MATCH_SCORE + targetText.length);
+                continue;
+            }
+            best = Math.max(
+                best,
+                commonPrefixLength(targetText, candidateText),
+                commonSuffixLength(targetText, candidateText)
+            );
+        }
+    }
+    return best;
+}
+
+function selectBestRolloutMatch<T extends RolloutMatchCandidate>(
+    candidates: T[],
+    target: RolloutMatchSignature
+): T | undefined {
+    const ranked = candidates
+        .map(candidate => ({ candidate, score: rolloutMatchScore(target, candidate.signature) }))
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score);
+    if (ranked.length === 0) {
+        return undefined;
+    }
+    const top = ranked[0];
+    const secondScore = ranked.length > 1 ? ranked[1].score : 0;
+    if (top.score >= EXACT_ROLLOUT_MATCH_SCORE) {
+        return top.score !== secondScore ? top.candidate : undefined;
+    }
+    const clearlyUnique =
+        secondScore < MIN_ROLLOUT_EDGE_MATCH_CHARS ||
+        (top.score >= secondScore + 64 && top.score >= secondScore * 1.2);
+    return top.score >= MIN_ROLLOUT_EDGE_MATCH_CHARS && clearlyUnique
+        ? top.candidate
+        : undefined;
+}
+
+function selectMutualBestRolloutMatches<T extends RolloutMatchCandidate>(
+    samples: Record<string, unknown>[],
+    candidates: T[]
+): Array<T | undefined> {
+    const targets = samples.map(rolloutMatchSignature);
+    const matches: Array<T | undefined> = new Array(samples.length).fill(undefined);
+    const usedCandidates = new Set<number>();
+
+    while (true) {
+        const mutualPairs: Array<{ sampleIndex: number; candidateIndex: number }> = [];
+        for (let sampleIndex = 0; sampleIndex < targets.length; sampleIndex++) {
+            if (matches[sampleIndex]) {
+                continue;
+            }
+            const rankedCandidates = candidates
+                .map((candidate, candidateIndex) => ({
+                    candidateIndex,
+                    score: usedCandidates.has(candidateIndex)
+                        ? 0
+                        : rolloutMatchScore(targets[sampleIndex], candidate.signature)
+                }))
+                .filter(item => item.score >= MIN_ROLLOUT_EDGE_MATCH_CHARS)
+                .sort((a, b) => b.score - a.score);
+            if (
+                rankedCandidates.length === 0 ||
+                (rankedCandidates.length > 1 && rankedCandidates[0].score === rankedCandidates[1].score)
+            ) {
+                continue;
+            }
+
+            const candidateIndex = rankedCandidates[0].candidateIndex;
+            const rankedSamples = targets
+                .map((target, otherSampleIndex) => ({
+                    sampleIndex: otherSampleIndex,
+                    score: matches[otherSampleIndex]
+                        ? 0
+                        : rolloutMatchScore(target, candidates[candidateIndex].signature)
+                }))
+                .filter(item => item.score >= MIN_ROLLOUT_EDGE_MATCH_CHARS)
+                .sort((a, b) => b.score - a.score);
+            if (
+                rankedSamples[0]?.sampleIndex === sampleIndex &&
+                (rankedSamples.length === 1 || rankedSamples[0].score > rankedSamples[1].score)
+            ) {
+                mutualPairs.push({ sampleIndex, candidateIndex });
+            }
+        }
+        if (mutualPairs.length === 0) {
+            break;
+        }
+        for (const pair of mutualPairs) {
+            if (!matches[pair.sampleIndex] && !usedCandidates.has(pair.candidateIndex)) {
+                matches[pair.sampleIndex] = candidates[pair.candidateIndex];
+                usedCandidates.add(pair.candidateIndex);
+            }
+        }
+    }
+
+    for (let sampleIndex = 0; sampleIndex < targets.length; sampleIndex++) {
+        if (matches[sampleIndex]) {
+            continue;
+        }
+        const remaining = candidates.filter((_, candidateIndex) => !usedCandidates.has(candidateIndex));
+        const match = selectBestRolloutMatch(remaining, targets[sampleIndex]);
+        if (match) {
+            matches[sampleIndex] = match;
+            usedCandidates.add(candidates.indexOf(match));
+        }
+    }
+    return matches;
+}
+
+function rawCandidatesForGroup<T extends RolloutMatchCandidate & { uid?: string }>(
+    candidates: T[],
+    uid: string
+): T[] {
+    if (!uid) {
+        return candidates;
+    }
+    const uidCandidates = candidates.filter(candidate => candidate.uid === uid);
+    return uidCandidates.length > 0 ? uidCandidates : candidates;
+}
+
+function matchRawSummaryEntries(
+    lookup: RawHistoryHashLookup | null | undefined,
+    uid: string,
+    samples: Record<string, unknown>[]
+): Array<RawRolloutSummaryEntry | undefined> {
+    if (!lookup) {
+        return new Array(samples.length).fill(undefined);
+    }
+    const uidCandidates = uid ? (lookup.byUid.get(uid) || []) : [];
+    if (samples.length === 1 && uidCandidates.length === 1) {
+        return [uidCandidates[0]];
+    }
+    const candidates = rawCandidatesForGroup(lookup.all, uid);
+    const matches = selectMutualBestRolloutMatches(samples, candidates);
+
+    // Terminal-answer ambiguity must not split a group when every raw candidate
+    // agrees on both the conversation history and current question.
+    const consensus = candidates[0];
+    const consensusQuestion = consensus?.summary.question;
+    const hasConversationConsensus = Boolean(
+        consensus &&
+        candidates.every(candidate =>
+            candidate.conversationHash === consensus.conversationHash &&
+            candidate.summary.question === consensusQuestion
+        )
+    );
+    return hasConversationConsensus
+        ? matches.map(match => match || consensus)
+        : matches;
 }
 
 function lastAssistantContent(messages: unknown): string {
@@ -392,10 +623,18 @@ function normalizeGroupedSampleRollout(
     const groupReward = getSampleReward(sample, group, sampleIndex, 'group_reward', 'group_rewards');
     const finalReward = getSampleReward(sample, group, sampleIndex, 'final_reward', 'final_rewards');
     const singleReward = getSampleReward(sample, group, sampleIndex, 'single_reward', 'single_rewards');
-    let rewardInfo =
-        sample.group_reward_info && typeof sample.group_reward_info === 'object'
-            ? { ...(sample.group_reward_info as Record<string, unknown>) }
-            : {};
+    const usesSchemaV2 = Number(group.schema_version) >= 2;
+    const effectiveFinalReward = finalReward ??
+        (usesSchemaV2
+            ? (singleReward ?? groupReward)
+            : (singleReward != null && groupReward != null ? singleReward * groupReward : undefined));
+    const topGroupRewardInfo = group.group_reward_info && typeof group.group_reward_info === 'object' && !Array.isArray(group.group_reward_info)
+        ? group.group_reward_info as Record<string, unknown>
+        : {};
+    const sampleGroupRewardInfo = sample.group_reward_info && typeof sample.group_reward_info === 'object' && !Array.isArray(sample.group_reward_info)
+        ? sample.group_reward_info as Record<string, unknown>
+        : {};
+    let rewardInfo = { ...topGroupRewardInfo, ...sampleGroupRewardInfo };
     if (sample.rollout_infos != null && rewardInfo.rollout_infos == null) {
         rewardInfo.rollout_infos = sample.rollout_infos;
     }
@@ -411,8 +650,8 @@ function normalizeGroupedSampleRollout(
             current_rollout_info: currentRolloutInfo
         };
     }
-    if (finalReward != null && rewardInfo.final_reward == null) {
-        rewardInfo.final_reward = finalReward;
+    if (effectiveFinalReward != null && rewardInfo.final_reward == null) {
+        rewardInfo.final_reward = effectiveFinalReward;
     }
     if (groupReward != null && rewardInfo.group_reward == null) {
         rewardInfo.group_reward = groupReward;
@@ -433,6 +672,7 @@ function normalizeGroupedSampleRollout(
         data_source: group.data_source,
         ori_data_source: group.ori_data_source,
         timestamp: group.timestamp,
+        schema_version: group.schema_version,
         step: group.step,
         validate: group.validate,
         uid: group.uid,
@@ -440,11 +680,13 @@ function normalizeGroupedSampleRollout(
             sample.request_id ??
             (group.uid != null ? `${String(group.uid)}#sample-${sampleIndex + 1}` : undefined),
         finish_reason: sample.finish_reason,
-        score: groupReward ?? finalReward ?? rolloutScore(sample),
+        // Final Reward 的组合方式由日志生产端决定；schema v2 不再假设乘法。
+        // Viewer 始终优先使用日志中显式给出的 final_reward。
+        score: effectiveFinalReward ?? groupReward ?? rolloutScore(sample),
         group_reward: groupReward,
-        final_reward: finalReward,
+        final_reward: effectiveFinalReward,
         single_reward: singleReward,
-        llm_reward: rewardInfo.llm_reward,
+        llm_reward: currentRolloutInfo?.llm_reward ?? rewardInfo.llm_reward,
         rollout_info: currentRolloutInfo,
         current_rollout_info: currentRolloutInfo,
         reward_info: rewardInfo,
@@ -505,7 +747,7 @@ function summarizeGroupedSample(
     file: string,
     sampleIndex: number,
     sampleCount: number,
-    rawHistoryLookup?: RawHistoryHashLookup | null
+    rawEntry?: RawRolloutSummaryEntry
 ): Record<string, unknown> {
     const normalized = normalizeGroupedSampleRollout(group, sample, file, sampleIndex);
     const rawQuestion = typeof group.question === 'string' ? group.question.trim() : '';
@@ -516,20 +758,6 @@ function summarizeGroupedSample(
         ? sample.messages
         : (Array.isArray(group.messages) ? group.messages : []);
     let conversationHash = conversationHistoryHash(messagesForHistory);
-    const uid = typeof group.uid === 'string' ? group.uid : '';
-    const assistant = lastAssistantContent(sample.messages);
-    let rawEntry =
-        uid && assistant && rawHistoryLookup
-            ? rawHistoryLookup.byUidAssistant.get(rawHistoryLookupKey(uid, assistant))
-            : undefined;
-    if (
-        !rawEntry &&
-        assistant &&
-        rawHistoryLookup &&
-        !rawHistoryLookup.ambiguousAssistants.has(assistant)
-    ) {
-        rawEntry = rawHistoryLookup.byAssistant.get(assistant);
-    }
     const rawSummary = rawEntry?.summary;
     if (rawEntry) {
         conversationHash = rawEntry.conversationHash;
@@ -541,6 +769,7 @@ function summarizeGroupedSample(
         file,
         sample_index: sampleIndex,
         sample_count: sampleCount,
+        schema_version: normalized.schema_version,
         score: rolloutScore(normalized),
         group_reward: normalized.group_reward,
         final_reward: normalized.final_reward,
@@ -589,24 +818,26 @@ async function buildRawHistoryHashLookup(groupStepDir: string): Promise<RawHisto
     } catch {
         return null;
     }
-    const lookup: RawHistoryHashLookup = { byUidAssistant: new Map(), byAssistant: new Map(), ambiguousAssistants: new Set() };
+    const lookup: RawHistoryHashLookup = { byUid: new Map(), all: [] };
     for (const file of names) {
         try {
             const data = JSON.parse(await readFile(path.join(rawStepDir, file), 'utf-8')) as Record<string, unknown>;
-            const assistant = lastAssistantContent(data.messages);
-            if (assistant) {
+            const signature = rolloutMatchSignature(data);
+            if (signature.role && signature.texts.length > 0) {
                 const hash = conversationHistoryHash(data.messages);
-                const entry: RawRolloutSummaryEntry = { file, summary: summarizeRollout(data, file), conversationHash: hash };
                 const uid = typeof data.uid === 'string' ? data.uid : '';
+                const entry: RawRolloutSummaryEntry = {
+                    file,
+                    summary: summarizeRollout(data, file),
+                    conversationHash: hash,
+                    uid,
+                    signature
+                };
+                lookup.all.push(entry);
                 if (uid) {
-                    lookup.byUidAssistant.set(rawHistoryLookupKey(uid, assistant), entry);
-                }
-                const existing = lookup.byAssistant.get(assistant);
-                if (existing == null) {
-                    lookup.byAssistant.set(assistant, entry);
-                } else if (existing.conversationHash !== hash) {
-                    lookup.ambiguousAssistants.add(assistant);
-                    lookup.byAssistant.delete(assistant);
+                    const entries = lookup.byUid.get(uid) || [];
+                    entries.push(entry);
+                    lookup.byUid.set(uid, entries);
                 }
             }
         } catch {
@@ -619,12 +850,12 @@ async function buildRawHistoryHashLookup(groupStepDir: string): Promise<RawHisto
 async function findMatchingRawRollout(
     groupStepDir: string,
     group: Record<string, unknown>,
-    sample: Record<string, unknown>
+    sample: Record<string, unknown>,
+    sampleIndex: number
 ): Promise<{ file: string; data: Record<string, unknown> } | null> {
     const uid = typeof group.uid === 'string' ? group.uid : '';
-    const targetAssistant = lastAssistantContent(sample.messages);
     const rawStepDir = pairedRawStepDir(groupStepDir);
-    if (!uid || !targetAssistant || !rawStepDir) {
+    if (!rawStepDir) {
         return null;
     }
     let names: string[];
@@ -634,26 +865,101 @@ async function findMatchingRawRollout(
         return null;
     }
 
-    let firstUidMatch: { file: string; data: Record<string, unknown> } | null = null;
+    const candidates: Array<{
+        file: string;
+        data: Record<string, unknown>;
+        signature: RolloutMatchSignature;
+    }> = [];
     for (const file of names) {
         const fp = path.join(rawStepDir, file);
         try {
             const raw = await readFile(fp, 'utf-8');
             const data = JSON.parse(raw) as Record<string, unknown>;
-            if (data.uid !== uid) {
-                continue;
-            }
-            if (!firstUidMatch) {
-                firstUidMatch = { file, data };
-            }
-            if (lastAssistantContent(data.messages) === targetAssistant) {
-                return { file, data };
+            const signature = rolloutMatchSignature(data);
+            if (signature.role && signature.texts.length > 0) {
+                candidates.push({ file, data, signature });
             }
         } catch {
             /* 单个 rollout 损坏不影响其它匹配 */
         }
     }
-    return firstUidMatch;
+    const uniqueUidCandidates = uid
+        ? candidates.filter(candidate => candidate.data.uid === uid)
+        : [];
+    if (uniqueUidCandidates.length === 1) {
+        return {
+            file: uniqueUidCandidates[0].file,
+            data: uniqueUidCandidates[0].data
+        };
+    }
+    const groupSamples = Array.isArray(group.samples) ? group.samples : [];
+    const validSamples = groupSamples
+        .map((value, index) => ({ value, index }))
+        .filter(item => item.value && typeof item.value === 'object' && !Array.isArray(item.value)) as Array<{
+            value: Record<string, unknown>;
+            index: number;
+        }>;
+    const groupCandidates = rawCandidatesForGroup(
+        candidates.map(candidate => ({
+            ...candidate,
+            uid: typeof candidate.data.uid === 'string' ? candidate.data.uid : ''
+        })),
+        uid
+    );
+    const validSampleIndex = validSamples.findIndex(item => item.index === sampleIndex);
+    if (validSampleIndex >= 0) {
+        const matches = selectMutualBestRolloutMatches(
+            validSamples.map(item => item.value),
+            groupCandidates
+        );
+        const matched = matches[validSampleIndex];
+        if (matched) {
+            return { file: matched.file, data: matched.data };
+        }
+    }
+    const fallback = selectBestRolloutMatch(groupCandidates, rolloutMatchSignature(sample));
+    return fallback ? { file: fallback.file, data: fallback.data } : null;
+}
+
+function mergeRawMessagesWithGroupedFinalAssistant(
+    rawMessages: unknown,
+    sampleMessages: unknown
+): unknown {
+    if (!Array.isArray(rawMessages) || !Array.isArray(sampleMessages)) {
+        return rawMessages;
+    }
+    let groupedAssistant: Record<string, unknown> | undefined;
+    for (let i = sampleMessages.length - 1; i >= 0; i--) {
+        const message = sampleMessages[i];
+        if (message && typeof message === 'object' && message.role === 'assistant') {
+            groupedAssistant = message as Record<string, unknown>;
+            break;
+        }
+    }
+    if (!groupedAssistant) {
+        return rawMessages;
+    }
+    let rawAssistantIndex = -1;
+    for (let i = rawMessages.length - 1; i >= 0; i--) {
+        const message = rawMessages[i];
+        if (message && typeof message === 'object' && message.role === 'assistant') {
+            rawAssistantIndex = i;
+            break;
+        }
+    }
+    if (rawAssistantIndex < 0) {
+        return rawMessages;
+    }
+    const merged = rawMessages.slice();
+    const rawAssistant = merged[rawAssistantIndex];
+    merged[rawAssistantIndex] = {
+        ...(rawAssistant && typeof rawAssistant === 'object'
+            ? (rawAssistant as Record<string, unknown>)
+            : {}),
+        ...groupedAssistant,
+        role: 'assistant'
+    };
+    return merged;
 }
 
 async function buildGroupedSampleDetail(
@@ -664,23 +970,56 @@ async function buildGroupedSampleDetail(
     sampleIndex: number
 ): Promise<Record<string, unknown>> {
     const normalized = normalizeGroupedSampleRollout(group, sample, file, sampleIndex);
-    const matched = await findMatchingRawRollout(groupStepDir, group, sample);
-    if (!matched) {
-        return { ...normalized, __match_failed: true };
-    }
-    const rawRewardInfo =
-        matched.data.reward_info && typeof matched.data.reward_info === 'object'
-            ? (matched.data.reward_info as Record<string, unknown>)
-            : {};
     const groupRewardInfo =
         normalized.reward_info && typeof normalized.reward_info === 'object'
             ? (normalized.reward_info as Record<string, unknown>)
             : {};
+    const embeddedSingleRewardInfo =
+        sample.single_reward_info && typeof sample.single_reward_info === 'object'
+            ? (sample.single_reward_info as Record<string, unknown>)
+            : undefined;
+    const matched = await findMatchingRawRollout(groupStepDir, group, sample, sampleIndex);
+    if (!matched) {
+        return {
+            ...normalized,
+            group_reward_info: groupRewardInfo,
+            single_reward_info: embeddedSingleRewardInfo,
+            __match_failed: true
+        };
+    }
+    const rawRewardContainer =
+        matched.data.reward && typeof matched.data.reward === 'object'
+            ? (matched.data.reward as Record<string, unknown>)
+            : undefined;
+    const rawRewardInfo =
+        matched.data.reward_info && typeof matched.data.reward_info === 'object'
+            ? (matched.data.reward_info as Record<string, unknown>)
+            : (rawRewardContainer?.reward_info && typeof rawRewardContainer.reward_info === 'object'
+                ? (rawRewardContainer.reward_info as Record<string, unknown>)
+                : {});
+    const singleRewardInfo = embeddedSingleRewardInfo ?? rawRewardInfo;
+    const mergedMessages = mergeRawMessagesWithGroupedFinalAssistant(
+        matched.data.messages,
+        sample.messages
+    );
     return {
         ...matched.data,
         ...normalized,
-        messages: matched.data.messages,
-        reward_info: { ...rawRewardInfo, ...groupRewardInfo },
+        messages: mergedMessages,
+        // 详情页分别渲染单轨迹与组级 reward。保留 reward_info 的兼容合并结构，
+        // 但不再让 group_reward_info 的同名字段遮蔽 Single Reward 原始详情。
+        single_reward_info: singleRewardInfo,
+        group_reward_info: groupRewardInfo,
+        // reward_info 保留普通 rollout 的 Single Reward 原始判分，Group Reward
+        // 使用独立字段展示，避免 schema v2 的同名字段相互覆盖。
+        reward_info: {
+            ...rawRewardInfo,
+            group_reward: normalized.group_reward,
+            single_reward: normalized.single_reward,
+            composite_final_reward: normalized.final_reward,
+            rollout_info: normalized.rollout_info,
+            current_rollout_info: normalized.current_rollout_info
+        },
         request_id: matched.data.request_id ?? normalized.request_id,
         run_time: rolloutRunTimeSeconds(matched.data) ?? rolloutRunTimeSeconds(normalized),
         tokens: rolloutTokenCount(matched.data) ?? rolloutTokenCount(normalized),
@@ -699,13 +1038,22 @@ function summarizeRolloutEntries(
         return [summarizeRollout(data, file)];
     }
     const samples = data.samples as unknown[];
+    const validSamples = samples
+        .map((sample, index) => ({ sample, index }))
+        .filter(item => item.sample && typeof item.sample === 'object' && !Array.isArray(item.sample)) as Array<{
+            sample: Record<string, unknown>;
+            index: number;
+        }>;
+    const uid = typeof data.uid === 'string' ? data.uid : '';
+    const rawMatches = matchRawSummaryEntries(
+        rawHistoryLookup,
+        uid,
+        validSamples.map(item => item.sample)
+    );
     const out: Record<string, unknown>[] = [];
-    for (let i = 0; i < samples.length; i++) {
-        const sample = samples[i];
-        if (!sample || typeof sample !== 'object' || Array.isArray(sample)) {
-            continue;
-        }
-        out.push(summarizeGroupedSample(data, sample as Record<string, unknown>, file, i, samples.length, rawHistoryLookup));
+    for (let i = 0; i < validSamples.length; i++) {
+        const { sample, index } = validSamples[i];
+        out.push(summarizeGroupedSample(data, sample, file, index, samples.length, rawMatches[i]));
     }
     return out.length ? out : [summarizeRollout(data, file)];
 }
@@ -841,8 +1189,7 @@ async function tryReadSummaryCache(
         payload.version !== SUMMARY_CACHE_VERSION ||
         !Array.isArray(payload.files) ||
         !Array.isArray(payload.summaries) ||
-        payload.files.length !== sortedFiles.length ||
-        payload.summaries.length !== sortedFiles.length
+        payload.files.length !== sortedFiles.length
     ) {
         return null;
     }
