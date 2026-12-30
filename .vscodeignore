@@ -1,7 +1,13 @@
 .gitignore
+.githooks/**
+AGENTS.md
+scripts/release_git.py
 .vscode/**
 .vscode-test/**
 src/**
+test/**
+fetch.json
+new_rollout.json
 **/*.ts
 tsconfig.json
 node_modules/**

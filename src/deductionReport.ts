@@ -1,3 +1,6 @@
+import { groupPenaltySummary } from './groupPenalty';
+import { extractQuestion } from './question';
+
 /**
  * 与 media/viewer.html 中 buildDeductionSummaryReport 逻辑一致，
  * 供服务端批量生成扣分报告 Markdown。
@@ -206,7 +209,7 @@ export function buildDeductionSummaryMarkdown(rollout: Record<string, unknown>):
             lines.push('- **回答评分（answer）**：' + String(scores.answer));
         }
     }
-    const fr = infoTop?.final_reward;
+    const fr = groupPenaltySummary(rollout)?.final_reward ?? infoTop?.final_reward;
     if (fr != null) {
         lines.push(
             '- **综合 reward**：' + (typeof fr === 'number' ? fr.toFixed(3) : String(fr))
@@ -412,19 +415,12 @@ export function extractRolloutMeta(rollout: Record<string, unknown>): {
                 }
                 raw = parts.join('\n');
             }
-            if (raw.trim()) {
-                const nlu = raw.match(/^(.*?)<NLU\(仅供参考\)>/s);
-                const time = raw.match(/^(.*?)<当前系统时间>/s) || raw.match(/^(.*?)<当前时间>/s);
-                if (nlu) {
-                    question = nlu[1].trim();
-                } else if (time) {
-                    question = time[1].trim();
-                } else {
-                    question = raw.split('\n')[0].trim().substring(0, 200);
-                }
-            }
+            question = extractQuestion(raw);
             break;
         }
+    }
+    if (!question && typeof rollout.question === 'string') {
+        question = extractQuestion(rollout.question);
     }
 
     const request_id = rollout.request_id != null ? String(rollout.request_id) : '';
@@ -438,8 +434,8 @@ export function extractRolloutMeta(rollout: Record<string, unknown>): {
     }
 
     const info = getRewardInfoObject(rollout) ?? undefined;
-    const final_reward = info?.final_reward != null && typeof info.final_reward === 'number'
-        ? info.final_reward : null;
+    const final_reward = groupPenaltySummary(rollout)?.final_reward ??
+        (typeof info?.final_reward === 'number' ? info.final_reward : null);
     if (score == null && final_reward != null) {
         score = final_reward;
     }

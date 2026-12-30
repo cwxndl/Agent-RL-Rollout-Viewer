@@ -7,12 +7,29 @@
 - 📚 **多 Rollout 地址**：Explorer 以可折叠根目录管理多个 Rollout 路径，各目录独立浏览
 - 📁 **智能文件管理**：自动扫描和组织多个step文件夹
 - 🎯 **智能聚类**：根据问句自动聚类相同的rollout样本
-- 📊 **综合分排序**：分组 Rollout 默认按 Final reward 降序，避免高 Group、低 Single 的样本误排到首位
-- 🧮 **Reward 分解**：并列展示 Final = Single × Group，支持三种指标切换排序和瓶颈提示
+- 📊 **综合分排序**　训练分组默认按带正负号的 Final 组内优势降序，也可按 Single 或 Group 排序。
+- 🧮 **Reward 分解**　并列显示轮次、累计 Think、最终回答的用量和加减分，保留原始日志分和实际计入 Group 的调整量。
 - 🎨 **优雅UI**：苹果风格设计，支持深色和浅色主题
 - 💡 **Markdown渲染**：自动识别并格式化assistant的回复内容
 - 🔍 **详细分析**：支持查看完整的对话轨迹、reward详情和元数据
 - 📤 **扣分导出**：单条可导出 `<deductions>` 原文或中文 Markdown 扣分报告；当前 Step 下可一键合并导出全部 **deductions**（便于批量总结分析，API 亦支持 `mode=report`）
+
+## 0.2.10 的问句预览
+
+问句列表最多显示四行，悬停可查看全文。搜索覆盖全部行，忽略大小写和空白，支持粘贴多行内容。命中位置超出预览时，列表显示该处的上下文并高亮关键词。详情、复制和导出保留完整正文及换行。
+
+## 0.2.9 的组内惩罚
+
+普通轨迹提供有效的 `group_penalty.final_reward` 时，列表排名、相对分差、问句均分与方差、低分导出均使用日志中的扣分后分数。列表同时显示原始 `reward_score` 和总惩罚。Reward 面板展示累计 Think 与轮次的用量、中位数和扣分。没有该字段的轨迹沿用原有逻辑。
+
+## 0.2.8 的 Final 口径
+
+对同一个 schema v2 训练组文件的全部候选，按训练端 conditional GDPO 计算整批白化前的组内优势。正数表示高于组内基准，负数表示低于基准，0 为中性。单个文件不包含整批响应掩码，无法还原白化后的逐 token 优势。
+
+- 非标准答案组按 `Z(Single) + Z(Group)` 计算，两项权重均为 1。数据源包含 `wencai_online_query` 时始终走此分支，非空的 `ground_truth` 仅供评估参考。
+- 标准答案组按 `Z(原始 Final)` 计算，直接使用日志融合分，避免重复扣分。
+- `Z(x) = (x - 组内均值) / (样本标准差 + 1e-6)`。常数列贡献为 0。旧版日志、验证组、单候选或缺少必要分数时保留原分。
+- 候选排名和方差使用 Final。完整组的优势均值接近 0，问句均分与低分导出的默认筛选指标保留原始 Final。插件只读取训练分数，不改写训练轨迹。
 
 ## 📸 截图
 
@@ -72,7 +89,7 @@ npm run compile
 npm run package
 
 # 安装到VSCode
-code --install-extension agent-rl-rollout-viewer-0.2.7.vsix
+code --install-extension agent-rl-rollout-viewer-0.2.10.vsix
 ```
 
 ## ⚙️ 配置

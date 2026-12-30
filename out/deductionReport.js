@@ -1,12 +1,14 @@
 "use strict";
-/**
- * 与 media/viewer.html 中 buildDeductionSummaryReport 逻辑一致，
- * 供服务端批量生成扣分报告 Markdown。
- */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.buildDeductionSummaryMarkdown = buildDeductionSummaryMarkdown;
 exports.buildDeductionsRawExport = buildDeductionsRawExport;
 exports.extractRolloutMeta = extractRolloutMeta;
+const groupPenalty_1 = require("./groupPenalty");
+const question_1 = require("./question");
+/**
+ * 与 media/viewer.html 中 buildDeductionSummaryReport 逻辑一致，
+ * 供服务端批量生成扣分报告 Markdown。
+ */
 function parseRewardResponseObject(rr) {
     if (rr == null) {
         return null;
@@ -194,7 +196,7 @@ function buildDeductionSummaryMarkdown(rollout) {
             lines.push('- **回答评分（answer）**：' + String(scores.answer));
         }
     }
-    const fr = infoTop?.final_reward;
+    const fr = (0, groupPenalty_1.groupPenaltySummary)(rollout)?.final_reward ?? infoTop?.final_reward;
     if (fr != null) {
         lines.push('- **综合 reward**：' + (typeof fr === 'number' ? fr.toFixed(3) : String(fr)));
     }
@@ -364,21 +366,12 @@ function extractRolloutMeta(rollout) {
                 }
                 raw = parts.join('\n');
             }
-            if (raw.trim()) {
-                const nlu = raw.match(/^(.*?)<NLU\(仅供参考\)>/s);
-                const time = raw.match(/^(.*?)<当前系统时间>/s) || raw.match(/^(.*?)<当前时间>/s);
-                if (nlu) {
-                    question = nlu[1].trim();
-                }
-                else if (time) {
-                    question = time[1].trim();
-                }
-                else {
-                    question = raw.split('\n')[0].trim().substring(0, 200);
-                }
-            }
+            question = (0, question_1.extractQuestion)(raw);
             break;
         }
+    }
+    if (!question && typeof rollout.question === 'string') {
+        question = (0, question_1.extractQuestion)(rollout.question);
     }
     const request_id = rollout.request_id != null ? String(rollout.request_id) : '';
     const reward = getRewardContainer(rollout) ?? undefined;
@@ -390,8 +383,8 @@ function extractRolloutMeta(rollout) {
         score = reward.score;
     }
     const info = getRewardInfoObject(rollout) ?? undefined;
-    const final_reward = info?.final_reward != null && typeof info.final_reward === 'number'
-        ? info.final_reward : null;
+    const final_reward = (0, groupPenalty_1.groupPenaltySummary)(rollout)?.final_reward ??
+        (typeof info?.final_reward === 'number' ? info.final_reward : null);
     if (score == null && final_reward != null) {
         score = final_reward;
     }

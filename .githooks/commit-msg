@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Check the commit title against the version being committed."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+version = json.loads(subprocess.check_output(["git", "show", ":package.json"]))["version"]
+title = Path(sys.argv[1]).read_text(encoding="utf-8").partition("\n")[0]
+prefix, suffix = "dsw-10086 ", f" v{version}"
+if not (title.startswith(prefix) and title.endswith(suffix) and title[len(prefix):-len(suffix)].strip()):
+    sys.exit(f"提交标题请使用 {prefix}<修改内容>{suffix}")
